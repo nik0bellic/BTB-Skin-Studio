@@ -78,6 +78,8 @@
 
 ![Emote-Rad](docs/modrinth/15_wheel_de.jpg)
 
+![Emote-Editor](docs/modrinth/25_emote_editor_de.jpg)
+
 **38 eigene Starter-Cosmetics** – alle selbst modelliert, mit Texturen, Animationen (auch beim Laufen) und Effekten:
 Fackel auf dem Kopf (Flammenanimation, Lichtschein, Funken), Stirnband mit Fackel, Seerosenblatt, Glas-Terrarium, goldene und silberne Krone, Eis-Tiara, Heiligenschein, Feuer-Halo, Teufelshörner, Blumenkrone, Kleeblatt, drei Brillen, Kopfhörer, Partyhut, Ritterhelm, Fuchsmaske, Stachelfrisur, Vollbart, Schnurrbart, drei Rucksäcke, Flügel, Umhang, Mini-Schild, Schultertasche, Abenteurer-Weste, Gürtel, Armband, Handschuhe, Stiefel, Schleimi und Mini-Drache als Schulterbegleiter, schwebender Kristall, Glühwürmchen.
 
@@ -102,6 +104,8 @@ Fackel auf dem Kopf (Flammenanimation, Lichtschein, Funken), Stirnband mit Facke
 **Exportieren & Teilen** (Button oben in der Garderobe)
 - Eigene Skins, Skin-Packs, Cosmetic-Packs, eigene Cosmetics und eigene Emotes in **einer `.btbskin`-Datei** – zum Mitnehmen auf einen anderen PC oder zum Weitergeben
 - Die Datei in die Garderobe ziehen oder dort importieren: alles ist wieder da, nichts wird überschrieben
+
+![Exportieren & Teilen](docs/modrinth/26_export_de.jpg)
 
 **Packs**
 - Eigenes Format `.btbcosmeticpack` (ganzes Pack) und `.btbcosmetic` (einzelnes Cosmetic), dokumentiert in [docs/FORMAT.md](docs/FORMAT.md)

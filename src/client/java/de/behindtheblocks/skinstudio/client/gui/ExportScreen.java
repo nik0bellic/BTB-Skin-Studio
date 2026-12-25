@@ -109,10 +109,14 @@ public class ExportScreen extends Screen {
 		ui.iconButton(m, 7, 18, Icon.BACK, false, this::onClose, Tr.t("btb.ui.back"));
 		ui.title(Tr.t("btb.ui.export.title"), m + 24, 12, t.text);
 		int pw = Math.min(360, width - 2 * m), px = (width - pw) / 2;
-		int ph = Math.min(height - top - m, 300);
+		var info = font.split(Component.literal(Tr.t("btb.ui.export.info")), pw - 24);
+		var statusLines = status == null ? List.<net.minecraft.util.FormattedCharSequence>of() : font.split(Component.literal(status), pw - 24);
+		// the panel is as tall as its content
+		int content = 10 + info.size() * 10 + 6 + Bundles.Part.values().length * 17 + 6 + 24 + 24 + statusLines.size() * 10 + 8;
+		int ph = Math.min(height - top - m, content);
 		ui.glass(px, top, pw, ph, 10);
 		int x = px + 12, w = pw - 24, y = top + 10;
-		for (var line : font.split(Component.literal(Tr.t("btb.ui.export.info")), w)) {
+		for (var line : info) {
 			g.text(font, line, x, y, t.textMuted, false);
 			y += 10;
 		}
@@ -147,7 +151,7 @@ public class ExportScreen extends Screen {
 				() -> com.mojang.blaze3d.Blaze3D.openPath(CosmeticLibrary.get().store.exports), null);
 		y += 24;
 		if (status != null) {
-			for (var line : font.split(Component.literal(status), w)) {
+			for (var line : statusLines) {
 				g.text(font, line, x, y, statusError ? t.danger : t.text, false);
 				y += 10;
 			}

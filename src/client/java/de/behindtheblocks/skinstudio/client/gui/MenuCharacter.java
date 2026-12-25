@@ -91,7 +91,15 @@ public final class MenuCharacter {
 		String name = mc.getUser().getName();
 		int cx = x0 + boxW / 2;
 		int nw = mc.font.width(name) + 10;
-		int ny = Math.max(2, Math.round(preview.headTopY(y0 - 2, y1)) - 16);
+		// above the highest thing on the head (a torch or tall hat would cover the name otherwise)
+		float extra = 0;
+		for (ActiveCosmetic c : cosmetics()) {
+			if (c.asset().definition.attachment.part == de.behindtheblocks.skinstudio.cosmetic.AttachmentPoint.Part.HEAD) {
+				extra = Math.max(extra, c.asset().model.bounds()[4] - 32);
+			}
+		}
+		float head = preview.headTopY(y0 - 2, y1);
+		int ny = Math.max(2, Math.round(head - Math.min(14, extra) * preview.pixelSize(y0 - 2, y1)) - 16);
 		g.fill(cx - nw / 2, ny, cx + nw / 2, ny + 12, 0x80000000);
 		g.text(mc.font, name, cx - mc.font.width(name) / 2, ny + 2, 0xFFFFFFFF, false);
 		// soft shadow under the feet

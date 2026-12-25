@@ -1820,16 +1820,26 @@ public class WardrobeScreen extends Screen {
 		if (s.skinLayers3d) {
 			// which body parts get 3D layers
 			String[] keys = {"btb.ui.setting.layers3d.head", "btb.ui.setting.layers3d.body", "btb.ui.setting.layers3d.arms", "btb.ui.setting.layers3d.legs"};
-			int cw = (w - 20 - 3 * 5) / 4;
+			// chip widths follow their labels, the rest of the row is shared out evenly
+			int gap = 4, avail = w - 20 - 3 * gap, textSum = 0;
+			int[] tw = new int[4];
+			for (int i = 0; i < 4; i++) {
+				tw[i] = font.width(Tr.t(keys[i])) + 8;
+				textSum += tw[i];
+			}
+			int spare = (avail - textSum) / 4;
+			int bx = x + 10;
 			for (int i = 0; i < 4; i++) {
 				int bit = 1 << i;
 				boolean on = (s.layers3dParts & bit) != 0;
-				int bx = x + 10 + i * (cw + 5);
+				int cw = spare >= 0 ? tw[i] + spare : avail / 4;
 				boolean hov = ui.hover(bx, cy, cw, 13);
 				ui.rounded(bx, cy, cw, 13, 6, on ? t.accent | 0xFF000000 : hov ? t.surfaceHover : t.surface);
 				String label = ui.ellipsize(Tr.t(keys[i]), cw - 4);
 				ui.g.text(font, label, bx + (cw - font.width(label)) / 2, cy + 3, on ? t.onAccent : t.textMuted, false);
-				ui.region(bx, cy, cw, 13, () -> { s.layers3dParts ^= bit; s.save(); });
+				final int fbx = bx, fcw = cw;
+				ui.region(fbx, cy, fcw, 13, () -> { s.layers3dParts ^= bit; s.save(); });
+				bx += cw + gap;
 			}
 			cy += 16;
 		}

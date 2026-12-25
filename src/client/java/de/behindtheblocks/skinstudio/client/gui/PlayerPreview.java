@@ -192,6 +192,11 @@ public final class PlayerPreview {
 		return feet - 1.875f * size;
 	}
 
+	/** Screen size of one skin pixel for a figure drawn into the box y0..y1. */
+	public float pixelSize(int y0, int y1) {
+		return (y1 - y0) * 0.42f * zoom * scale / 16f;
+	}
+
 	/** Drag rotates the model. */
 	public void drag(double dx, double dy) {
 		yaw = (yaw + (float) dx * 1.6f) % 360;
