@@ -924,16 +924,6 @@ public class WardrobeScreen extends Screen {
 		ui.g.enableScissor(x + 1, y + 4, x + w - 1, y + h - 4);
 		int ix = x + 4, iw = w - 8, cy = y + 8 - sideScroll;
 		int startY = cy;
-		// base skin (used when no own body is chosen under "Basis")
-		sectionLabel("btb.ui.character.base", ix + 4, cy);
-		cy += 12;
-		SkinData base = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.base(wd.characterBase());
-		ui.text(ui.ellipsize(base == null ? "–" : base.name(lang()), iw - 8), ix + 4, cy, t.textMuted);
-		cy += 11;
-		String take = Tr.t("btb.ui.character.take_skin");
-		ui.button(ix, cy, iw, 16, ui.ellipsize(take, iw - 12), null, Ui.Style.SECONDARY, !wd.skin().isEmpty() && !wd.skin().equals(de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.CHARACTER_ID),
-				() -> wd.setCharacterBase(wd.skin()), Tr.t("btb.ui.character.take_skin.tooltip"));
-		cy += 22;
 		// body sections like Bedrock's Character Creator, then the clothes ("style")
 		sectionLabel("btb.ui.character.section_body", ix + 4, cy);
 		cy += 12;
@@ -986,6 +976,23 @@ public class WardrobeScreen extends Screen {
 		Theme t = ui.t;
 		var worn = Wardrobe.get().clothes().get(slot.name());
 		var item = worn == null ? null : de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.items().get(worn.id());
+		if (slot == de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN && item == null) {
+			// "Basis" without an own body: the standard (or own) skin the character is built on
+			SkinData base = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.base(Wardrobe.get().characterBase());
+			item = null;
+			String value = base == null ? "–" : base.name(lang());
+			boolean act = slot == clothSlot;
+			boolean hov = ui.hover(ix, cy, iw, 18);
+			ui.rounded(ix, cy, iw, 18, 6, act ? (t.accent & 0xFFFFFF) | 0x38000000 : hov ? t.surfaceHover : t.surface);
+			ui.text(ui.ellipsize(Tr.t("btb.ui.character.slot.skin"), iw / 2), ix + 6, cy + 5, t.text);
+			String v = ui.ellipsize(value, iw / 2 - 8);
+			ui.text(v, ix + iw - 8 - font.width(v), cy + 5, t.textMuted);
+			ui.region(ix, cy, iw, 18, () -> {
+				clothSlot = slot;
+				clothScroll = 0;
+			});
+			return cy + 20;
+		}
 		boolean act = slot == clothSlot;
 		boolean hov = ui.hover(ix, cy, iw, 18);
 		ui.rounded(ix, cy, iw, 18, 6, act ? (t.accent & 0xFFFFFF) | 0x38000000 : hov ? t.surfaceHover : t.surface);
@@ -1065,6 +1072,10 @@ public class WardrobeScreen extends Screen {
 		ui.glass(x, y, w, h, 10);
 		Wardrobe wd = Wardrobe.get();
 		SkinData base = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.base(wd.characterBase());
+		if (clothSlot == de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN) {
+			drawBaseBrowser(x, y, w, h);
+			return;
+		}
 		var items = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.forSlot(clothSlot);
 		var worn = wd.clothes().get(clothSlot.name());
 		int detailH = 56;
@@ -1113,28 +1124,164 @@ public class WardrobeScreen extends Screen {
 					: new Wardrobe.Cloth(it.id(), worn != null && worn.id().equals(it.id()) ? worn.color() : it.colors()[0])));
 		}
 		ui.g.disableScissor();
-		// colours of the worn piece + apply
+		drawCharacterBar(x, y, w, h, detailH, worn);
+	}
+
+	/** Bottom bar: colours of the chosen part (never under the button) and "wear as skin". */
+	private void drawCharacterBar(int x, int y, int w, int h, int detailH, Wardrobe.Cloth worn) {
+		Theme t = ui.t;
+		Wardrobe wd = Wardrobe.get();
 		int dy = y + h - detailH;
 		ui.rounded(x + 6, dy, w - 12, detailH - 6, 8, t.surface);
-		if (worn != null) {
-			var it = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.items().get(worn.id());
-			ui.text(Tr.t("btb.ui.color"), x + 14, dy + 6, t.textMuted);
-			int sx = x + 14;
-			if (it != null) {
-				for (int c : it.colors()) {
-					boolean on = c == worn.color();
-					ui.rounded(sx, dy + 17, 14, 14, 7, c | 0xFF000000);
-					if (on) {
-						ui.roundedOutline(sx - 2, dy + 15, 18, 18, 9, t.accent);
-					}
-					ui.region(sx, dy + 17, 14, 14, () -> wd.setCloth(clothSlot.name(), new Wardrobe.Cloth(worn.id(), c)));
-					sx += 20;
-				}
-			}
-		}
 		String wear = Tr.t("btb.ui.character.wear");
 		int bw = font.width(wear) + 30;
-		ui.button(x + w - 14 - bw, dy + 16, bw, 18, wear, Icon.HANGER, Ui.Style.PRIMARY, character() != null, this::wearCharacter, null);
+		int bx = x + w - 14 - bw;
+		ui.button(bx, dy + 16, bw, 18, wear, Icon.HANGER, Ui.Style.PRIMARY, character() != null, this::wearCharacter,
+				Tr.t("btb.ui.character.wear.tooltip"));
+		int avail = bx - 10 - (x + 14);
+		var it = worn == null ? null : de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.items().get(worn.id());
+		if (it != null && it.colors().length > 0) {
+			ui.text(Tr.t("btb.ui.color"), x + 14, dy + 5, t.textMuted);
+			int n = it.colors().length;
+			// one row if it fits, otherwise two; the swatches shrink a little instead of running under the button
+			int rows = avail / n >= 16 ? 1 : 2;
+			int perRow = (n + rows - 1) / rows;
+			int step = Math.max(11, Math.min(20, avail / perRow));
+			int size = Math.min(14, step - 3);
+			for (int i = 0; i < n; i++) {
+				int c = it.colors()[i];
+				int sx = x + 14 + (i % perRow) * step;
+				int sy = rows == 1 ? dy + 18 : dy + 15 + (i / perRow) * (size + 3);
+				boolean on = c == worn.color();
+				ui.rounded(sx, sy, size, size, size / 2, c | 0xFF000000);
+				if (on) {
+					ui.roundedOutline(sx - 2, sy - 2, size + 4, size + 4, (size + 4) / 2, t.accent);
+				}
+				String slot = it.slot().name();
+				ui.region(sx, sy, size, size, () -> wd.setCloth(slot, new Wardrobe.Cloth(worn.id(), c)));
+			}
+		} else {
+			// what the button does: the character only becomes the own skin with it
+			var lines = font.split(Component.literal(Tr.t("btb.ui.character.wear_hint")), Math.max(40, avail));
+			int ly = dy + 8;
+			for (int i = 0; i < Math.min(3, lines.size()); i++) {
+				ui.g.text(font, lines.get(i), x + 14, ly, t.textMuted, false);
+				ly += 10;
+			}
+		}
+	}
+
+	/** One choice in the "Basis" grid: an own body (skin tone) or a skin to build on. */
+	private record BaseChoice(String label, de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.Item body, SkinData skin) {
+	}
+
+	private final Map<String, SkinData> baseIcons = new java.util.HashMap<>();
+
+	/** Base of the character: own bodies in a skin tone, the own worn skin, or one of the standard skins. */
+	private void drawBaseBrowser(int x, int y, int w, int h) {
+		Theme t = ui.t;
+		Wardrobe wd = Wardrobe.get();
+		List<BaseChoice> choices = new ArrayList<>();
+		for (var body : de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.forSlot(de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN)) {
+			choices.add(new BaseChoice(body.name(lang()), body, null));
+		}
+		SkinData mine = SkinLibrary.get().find(wd.skin());
+		if (mine != null && !de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.CHARACTER_ID.equals(mine.id)) {
+			choices.add(new BaseChoice(Tr.t("btb.ui.character.my_skin"), null, mine));
+		}
+		for (SkinData s : SkinLibrary.get().all()) {
+			if (s.id.startsWith("vanilla:")) {
+				choices.add(new BaseChoice(s.name(lang()), null, s));
+			}
+		}
+		var bodyWorn = wd.clothes().get(de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN.name());
+		SkinData base = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.base(wd.characterBase());
+		int detailH = 56;
+		int cw = 70, ch = 92, gap = 6, cols = Math.max(1, (w - 16 + gap) / (cw + gap));
+		int top = y + 8, bottom = y + h - detailH - 8;
+		int rows = (choices.size() + cols - 1) / cols;
+		clothMax = Math.max(0, rows * (ch + gap) - gap - (bottom - top));
+		clothScroll = Math.max(0, Math.min(clothScroll, clothMax));
+		ui.g.enableScissor(x + 2, top, x + w - 2, bottom);
+		for (int i = 0; i < choices.size(); i++) {
+			BaseChoice c = choices.get(i);
+			int cx = x + 8 + (i % cols) * (cw + gap), cy = top + (i / cols) * (ch + gap) - clothScroll;
+			if (cy + ch < top || cy > bottom) {
+				continue;
+			}
+			boolean sel = c.body() != null ? bodyWorn != null && bodyWorn.id().equals(c.body().id())
+					: bodyWorn == null && base != null && base.id.equals(c.skin().id);
+			boolean hov = ui.hover(cx, cy, cw, ch) && ui.mouseY >= top && ui.mouseY < bottom;
+			ui.rounded(cx, cy, cw, ch, 8, sel ? t.surfaceSelected : hov ? t.surfaceHover : t.surface);
+			if (sel) {
+				ui.roundedOutline(cx, cy, cw, ch, 8, t.accent);
+			}
+			SkinData icon = baseIcon(c, base, bodyWorn);
+			var tex = icon == null ? null : ClientSkins.icon(icon);
+			if (tex != null) {
+				ui.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, tex, cx + 15, cy + 4, 0, 0, 40, 60, 40, 60);
+			}
+			String shown = ui.ellipsize(c.label(), cw - 6);
+			ui.g.text(font, shown, cx + (cw - font.width(shown)) / 2, cy + 72, t.text, false);
+			if (hov && !shown.equals(c.label())) {
+				ui.tooltip(c.label());
+			}
+			ui.region(cx, cy, cw, ch, () -> chooseBase(c));
+		}
+		ui.g.disableScissor();
+		drawCharacterBar(x, y, w, h, detailH, bodyWorn);
+	}
+
+	/** The whole character on that base (cached; the clothes and face parts stay as chosen). */
+	private SkinData baseIcon(BaseChoice c, SkinData base, Wardrobe.Cloth bodyWorn) {
+		Map<String, Wardrobe.Cloth> clothes = new java.util.LinkedHashMap<>(Wardrobe.get().clothes());
+		SkinData on = base;
+		if (c.body() != null) {
+			int tone = bodyWorn != null ? bodyWorn.color() : c.body().colors()[0];
+			clothes.put(de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN.name(), new Wardrobe.Cloth(c.body().id(), tone));
+		} else {
+			clothes.remove(de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN.name());
+			on = c.skin();
+		}
+		if (on == null) {
+			return null;
+		}
+		SkinData fon = on;
+		String key = on.id + on.hash + clothes;
+		return baseIcons.computeIfAbsent(key, k -> {
+			try {
+				return de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.compose(fon, clothes);
+			} catch (RuntimeException e) {
+				return fon;
+			}
+		});
+	}
+
+	private void chooseBase(BaseChoice c) {
+		Wardrobe wd = Wardrobe.get();
+		String skinSlot = de.behindtheblocks.skinstudio.skin.Clothing.Slot.SKIN.name();
+		if (c.body() != null) {
+			var cur = wd.clothes().get(skinSlot);
+			wd.setCloth(skinSlot, new Wardrobe.Cloth(c.body().id(), cur != null ? cur.color() : c.body().colors()[0]));
+			// a bare body has no face: start with simple hair, eyes and a mouth (all changeable)
+			defaultFeature(de.behindtheblocks.skinstudio.skin.Clothing.Slot.HAIR, "hair_short");
+			defaultFeature(de.behindtheblocks.skinstudio.skin.Clothing.Slot.EYES, "eyes_classic");
+			defaultFeature(de.behindtheblocks.skinstudio.skin.Clothing.Slot.MOUTH, "mouth_neutral");
+		} else {
+			wd.setCloth(skinSlot, null);
+			wd.setCharacterBase(c.skin().id);
+		}
+	}
+
+	private void defaultFeature(de.behindtheblocks.skinstudio.skin.Clothing.Slot slot, String id) {
+		Wardrobe wd = Wardrobe.get();
+		if (wd.clothes().get(slot.name()) != null) {
+			return;
+		}
+		var it = de.behindtheblocks.skinstudio.client.skin.ClothesLibrary.items().get(id);
+		if (it != null) {
+			wd.setCloth(slot.name(), new Wardrobe.Cloth(id, it.colors()[0]));
+		}
 	}
 
 	/** Saves the composed character as own skin and wears it (synced like any own skin). */

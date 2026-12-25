@@ -33,7 +33,7 @@ public final class SkinBlink {
 			}
 		}
 		for (int y = 2; y <= 6; y++) {
-			if (hasWhite(face[y], 0, 4) && hasWhite(face[y], 4, 8)) {
+			if (whiteRow(face[y], y)) {
 				return y;
 			}
 		}
@@ -67,7 +67,7 @@ public final class SkinBlink {
 		int faceTone = skinTone(face, 2, 3, 4, 5, 6, 7);
 		int top = -1, bottom = -1;
 		for (int y = 2; y <= 6; y++) {
-			if (hasWhite(face[y], 0, 4) && hasWhite(face[y], 4, 8)) {
+			if (whiteRow(face[y], y)) {
 				if (top < 0) {
 					top = y;
 				}
@@ -103,8 +103,9 @@ public final class SkinBlink {
 		}
 		BufferedImage out = new BufferedImage(skin.getWidth(), skin.getHeight(), BufferedImage.TYPE_INT_ARGB);
 		out.getGraphics().drawImage(skin, 0, 0, null);
-		// skin tone: the most common colour of the cheeks right below the eyes (above them is often hair)
-		int tone = skinTone(face, Math.min(7, bottom + 1), Math.min(7, bottom + 2));
+		// skin tone for the lids: the skin right beside and between the eyes and on the forehead – not the cheeks
+		// below, which can be a beard
+		int tone = lidTone(face, top, bottom, faceTone, hairTone);
 		boolean changed = false;
 		int changedPixels = 0;
 		for (int x = 1; x < 7; x++) { // the outer columns are usually hair or sideburns
@@ -130,7 +131,38 @@ public final class SkinBlink {
 			}
 		}
 		// eyes are a few pixels; a large change means a mask, visor or glasses – leave such skins alone
-		return changed && changedPixels <= 14 ? out : null;
+		return changed && changedPixels <= 20 ? out : null;
+	}
+
+	/** Eye whites on both halves; below row 4 only if some white sits outside the middle (teeth are in the middle). */
+	private static boolean whiteRow(int[] row, int y) {
+		if (!hasWhite(row, 0, 4) || !hasWhite(row, 4, 8)) {
+			return false;
+		}
+		return y <= 4 || hasWhite(row, 0, 3) || hasWhite(row, 5, 8);
+	}
+
+	/** Most common skin-like colour beside/between the eye rows and on the row above them (hair excluded). */
+	private static int lidTone(int[][] face, int top, int bottom, int faceTone, int hairTone) {
+		java.util.Map<Integer, Integer> count = new java.util.HashMap<>();
+		for (int y = Math.max(0, top - 1); y <= bottom; y++) {
+			for (int x = 0; x < 8; x++) {
+				boolean beside = x == 0 || x == 3 || x == 4 || x == 7 || y == top - 1;
+				int c = face[y][x];
+				if (!beside || (c >>> 24) < 200 || isWhite(c) || dist(c, hairTone) < 40) {
+					continue;
+				}
+				count.merge(c | 0xFF000000, 1, Integer::sum);
+			}
+		}
+		int best = faceTone, n = 0;
+		for (var e : count.entrySet()) {
+			if (e.getValue() > n) {
+				n = e.getValue();
+				best = e.getKey();
+			}
+		}
+		return best;
 	}
 
 	private static int skinTone(int[][] face, int... rows) {

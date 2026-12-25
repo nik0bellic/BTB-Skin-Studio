@@ -636,7 +636,7 @@
 	"btb.ui.character.slot.bottom": "Hose",
 	"btb.ui.character.slot.shoes": "Schuhe",
 	"btb.ui.character.slot.jacket": "Jacke",
-	"btb.ui.character.wear": "Anziehen",
+	"btb.ui.character.wear": "Als Skin tragen",
 	"btb.ui.emotes.hint_pad": "Segment mit dem Cursor ansteuern und mit Ⓐ wählen. Emote-Plätze lassen sich auch im Controlify-Radialmenü belegen.",
 	"btb.ui.character.body": "Proportionen",
 	"btb.ui.character.height": "Größe",
@@ -732,5 +732,8 @@
 	"btb.ui.emote_editor.play": "Abspielen",
 	"btb.ui.emote_editor.pause": "Pause",
 	"btb.ui.emote_editor.hint": "Zeitleiste anklicken, Körperteil wählen, Regler ziehen – an dieser Stelle entsteht ein Keyframe, dazwischen wird weich übergeblendet. Leertaste spielt ab, Pfeiltasten bewegen Zeit und Körperteil, Entf löscht den Keyframe.",
-	"btb.emote.point_ahead": "Da vorne!"
+	"btb.emote.point_ahead": "Da vorne!",
+	"btb.ui.character.wear.tooltip": "Macht den Charakter zu deinem Skin (wird gespeichert und für andere sichtbar).",
+	"btb.ui.character.wear_hint": "Erst „Als Skin tragen“ macht den Charakter zu deinem Skin.",
+	"btb.ui.character.my_skin": "Mein Skin"
 }

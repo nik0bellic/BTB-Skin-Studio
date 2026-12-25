@@ -636,7 +636,7 @@
 	"btb.ui.character.slot.bottom": "Bottoms",
 	"btb.ui.character.slot.shoes": "Shoes",
 	"btb.ui.character.slot.jacket": "Jacket",
-	"btb.ui.character.wear": "Wear",
+	"btb.ui.character.wear": "Wear as skin",
 	"btb.ui.emotes.hint_pad": "Point at a segment and press Ⓐ. The emote places can also be added to the Controlify radial menu.",
 	"btb.ui.character.body": "Proportions",
 	"btb.ui.character.height": "Height",
@@ -732,5 +732,8 @@
 	"btb.ui.emote_editor.play": "Play",
 	"btb.ui.emote_editor.pause": "Pause",
 	"btb.ui.emote_editor.hint": "Click the timeline, pick a body part, drag a slider – a keyframe appears at that point, the pose is eased in between. Space plays, arrow keys move time and body part, Delete removes the keyframe.",
-	"btb.emote.point_ahead": "Right there!"
+	"btb.emote.point_ahead": "Right there!",
+	"btb.ui.character.wear.tooltip": "Makes the character your skin (saved and visible to others).",
+	"btb.ui.character.wear_hint": "Only “Wear as skin” makes the character your skin.",
+	"btb.ui.character.my_skin": "My skin"
 }

@@ -234,6 +234,21 @@
       "order": 5
     },
     {
+      "id": "mouth_line",
+      "slot": "mouth",
+      "name": {
+        "de": "Strich",
+        "en": "Line"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
       "id": "mouth_neutral",
       "slot": "mouth",
       "name": {
@@ -307,6 +322,102 @@
         "#C88080"
       ],
       "order": 4
+    },
+    {
+      "id": "mouth_wide",
+      "slot": "mouth",
+      "name": {
+        "de": "Breites Lächeln",
+        "en": "Wide smile"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
+      "id": "mouth_frown",
+      "slot": "mouth",
+      "name": {
+        "de": "Traurig",
+        "en": "Frown"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
+      "id": "mouth_teeth",
+      "slot": "mouth",
+      "name": {
+        "de": "Zähne",
+        "en": "Teeth"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
+      "id": "mouth_tongue",
+      "slot": "mouth",
+      "name": {
+        "de": "Zunge",
+        "en": "Tongue"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
+      "id": "mouth_surprised",
+      "slot": "mouth",
+      "name": {
+        "de": "Staunen",
+        "en": "Surprised"
+      },
+      "colors": [
+        "#8A3A34",
+        "#B85A5A",
+        "#6A2E2A",
+        "#C88080"
+      ],
+      "order": 4
+    },
+    {
+      "id": "beard_none",
+      "slot": "beard",
+      "name": {
+        "de": "Kein Bart",
+        "en": "No beard"
+      },
+      "colors": [
+        "#2B1D14",
+        "#4A2E1C",
+        "#7A4A26",
+        "#C8A060",
+        "#E6CC86",
+        "#A83A1E",
+        "#8A8A8A",
+        "#EDEDED",
+        "#2E4FA8",
+        "#D8689A"
+      ],
+      "order": 3
     },
     {
       "id": "beard_stubble",

@@ -51,13 +51,76 @@ def top_px(s, x, y, c):
 # ------------------------------------------------------------------ base body
 
 def body(slim):
+    """Neutral body with real skin texture: fine noise, light from above, nose, cheeks, ears, neck shadow,
+    belly button, knuckles, knees and toes (all grey → tinted with the chosen skin tone)."""
     t, f = Skin(500, slim=slim), Skin(1500, slim=slim)
-    paint = lambda face, x, y, w, h: t.noisy(g(), 0.02)
-    for part in (t.head, t.body, t.right_arm, t.left_arm, t.right_leg, t.left_leg):
-        part(paint)
-    # soft shading on the face: nose and cheeks
-    face_px(t, 3, 5, g(0.9))
-    face_px(t, 4, 5, g(0.9))
+    aw = 3 if slim else 4
+
+    def skin(fac=1.0):
+        return t.noisy(g(fac), 0.045)
+
+    def head(face, x, y, w, h):
+        if face == 'front':
+            if (x, y) in ((3, 5), (4, 5)):
+                return skin(0.86)            # nose
+            if (x, y) in ((3, 4), (4, 4)):
+                return skin(0.95)            # bridge of the nose
+            if (x, y) in ((1, 5), (6, 5), (1, 6), (6, 6)):
+                return skin(1.04)            # cheeks
+            if y == 7:
+                return skin(0.93)            # chin
+            if y == 3 and x in (1, 2, 5, 6):
+                return skin(0.95)            # brow ridge
+            return skin()
+        if face in ('left', 'right'):
+            if 2 <= x <= 4 and 3 <= y <= 5:
+                return skin(0.88 if (x, y) in ((3, 4),) else 0.94)  # ear
+            return skin()
+        if face == 'bottom':
+            return skin(0.85)
+        return skin()
+
+    def torso(face, x, y, w, h):
+        if face == 'front':
+            if y == 0:
+                return skin(0.88)            # shadow under the head
+            if y == 1 and x in (2, 5):
+                return skin(0.94)            # collarbones
+            if (x, y) == (4, 8) or (x, y) == (3, 8):
+                return skin(0.9) if x == 4 else skin()   # belly button
+            if x in (0, w - 1):
+                return skin(0.96)
+            return skin()
+        return skin()
+
+    def arm(face, x, y, w, h):
+        if face == 'bottom':
+            return skin(0.9)
+        if y == 9 and face in ('front', 'back', 'left', 'right'):
+            return skin(0.92)                # wrist / knuckles
+        if y >= 10:
+            return skin(0.97)                # hands
+        if y == 4 and face == 'back':
+            return skin(0.94)                # elbow
+        return skin()
+
+    def leg(face, x, y, w, h):
+        if face == 'bottom':
+            return skin(0.85)
+        if face == 'front' and y == 5 and x in (1, 2):
+            return skin(1.03)                # knee
+        if y == 11:
+            return skin(0.9 if face == 'front' and x % 2 == 0 else 0.94)   # toes
+        if y == 10:
+            return skin(0.96)
+        return skin()
+
+    t.head(head)
+    t.body(torso)
+    t.right_arm(arm)
+    t.left_arm(arm)
+    t.right_leg(leg)
+    t.left_leg(leg)
     return t, f
 
 
@@ -86,15 +149,27 @@ def hair_style(name):
             for x in range(8):
                 if x not in (3, 4):
                     top_px(t, x, y, g(0.55))  # shaved sides: darker stubble
-        for y in range(4):
+                else:
+                    top_px(t, x, y, hp(1.05))
+        for side in ('right', 'left'):
+            for y in range(2):
+                for x in range(8):
+                    side_px(t, side, x, y, g(0.55))
+        for y in range(5):
             side_px(t, 'back', 3, y, hp())
             side_px(t, 'back', 4, y, hp())
         face_px(t, 3, 0, hp())
         face_px(t, 4, 0, hp())
-        # crest on the hat layer
+        # the crest stands up on the hat layer: top, front and back
         for y in range(8):
-            t.set(40 + 3, y, hp(1.1))
-            t.set(40 + 4, y, hp(1.1))
+            t.set(40 + 3, y, hp(1.12))
+            t.set(40 + 4, y, hp(1.08))
+        for y in range(2):
+            t.set(40 + 3, 8 + y, hp(1.1))     # hat front
+            t.set(40 + 4, 8 + y, hp(1.06))
+        for y in range(4):
+            t.set(56 + 3, 8 + y, hp(1.0))     # hat back
+            t.set(56 + 4, 8 + y, hp(0.96))
     else:
         for row, n in enumerate(fringe):
             for x in range(8):
@@ -116,11 +191,24 @@ def hair_style(name):
                 for y in range(8):
                     top_px(t, x, y, g(0.7))
         if extra == 'curly':
-            # volume on the hat layer: bumps on top and at the sides
+            # volume on the hat layer: curls all over the top, around the sides and the back, a few over the forehead
+            rnd = t.rnd
             for x in range(8):
                 for y in range(8):
-                    if (x + y) % 2 == 0:
-                        t.set(40 + x, y, hp(1.08))
+                    if (x * 3 + y * 5) % 4 != 0:
+                        t.set(40 + x, y, hp(1.0 + rnd.random() * 0.12))
+            for u0 in (32, 48):                 # hat sides
+                for x in range(8):
+                    for y in range(5):
+                        if (x + y * 2) % 3 != 0:
+                            t.set(u0 + x, 8 + y, hp(0.9 + rnd.random() * 0.1))
+            for x in range(8):                  # hat back
+                for y in range(7):
+                    if (x * 2 + y) % 3 != 0:
+                        t.set(56 + x, 8 + y, hp(0.88 + rnd.random() * 0.1))
+            for x in range(8):                  # hat front: curls over the forehead
+                if x % 3 != 1:
+                    t.set(40 + x, 8, hp(1.0))
     # eyebrows (hair colour), not on the mohawk / buzz
     if name not in ('mohawk',):
         for x in (1, 2, 5, 6):
@@ -165,15 +253,22 @@ def eyes(name):
 # ------------------------------------------------------------------ mouths
 
 MOUTHS = {
-    # (x, y, 'L' lips tinted / 'T' teeth fixed / 'O' inside fixed)
+    # (x, y, 'L' lips tinted / 'T' teeth fixed / 'O' inside fixed / 'P' tongue fixed)
+    'line': [(2, 6, 'L'), (3, 6, 'L'), (4, 6, 'L'), (5, 6, 'L')],
     'neutral': [(3, 6, 'L'), (4, 6, 'L')],
     'smile': [(2, 5, 'L'), (5, 5, 'L'), (3, 6, 'L'), (4, 6, 'L')],
     'grin': [(2, 6, 'L'), (3, 6, 'T'), (4, 6, 'T'), (5, 6, 'L')],
     'open': [(3, 5, 'L'), (4, 5, 'L'), (3, 6, 'O'), (4, 6, 'O')],
     'smirk': [(3, 6, 'L'), (4, 6, 'L'), (5, 5, 'L')],
+    'wide': [(1, 5, 'L'), (6, 5, 'L'), (2, 6, 'L'), (3, 6, 'L'), (4, 6, 'L'), (5, 6, 'L')],
+    'frown': [(2, 6, 'L'), (5, 6, 'L'), (3, 5, 'L'), (4, 5, 'L')],
+    'teeth': [(2, 6, 'L'), (3, 6, 'T'), (4, 6, 'T'), (5, 6, 'L'), (3, 7, 'L'), (4, 7, 'L')],
+    'tongue': [(2, 6, 'L'), (3, 6, 'L'), (4, 6, 'L'), (5, 6, 'L'), (4, 7, 'P')],
+    'surprised': [(3, 5, 'L'), (4, 5, 'L'), (3, 6, 'O'), (4, 6, 'O'), (3, 7, 'L'), (4, 7, 'L')],
 }
-MOUTH_NAMES = {'neutral': ('Neutral', 'Neutral'), 'smile': ('Lächeln', 'Smile'), 'grin': ('Grinsen', 'Grin'),
-               'open': ('Offen', 'Open'), 'smirk': ('Schmunzeln', 'Smirk')}
+MOUTH_NAMES = {'line': ('Strich', 'Line'), 'neutral': ('Neutral', 'Neutral'), 'smile': ('Lächeln', 'Smile'), 'grin': ('Grinsen', 'Grin'),
+               'open': ('Offen', 'Open'), 'smirk': ('Schmunzeln', 'Smirk'), 'wide': ('Breites Lächeln', 'Wide smile'),
+               'frown': ('Traurig', 'Frown'), 'teeth': ('Zähne', 'Teeth'), 'tongue': ('Zunge', 'Tongue'), 'surprised': ('Staunen', 'Surprised')}
 
 
 def mouth(name):
@@ -183,6 +278,8 @@ def mouth(name):
             face_px(t, x, y, g())
         elif k == 'T':
             face_px(f, x, y, TEETH)
+        elif k == 'P':
+            face_px(f, x, y, (214, 96, 110))
         else:
             face_px(f, x, y, DARK)
     return t, f
@@ -196,6 +293,8 @@ def beard(name):
     def bp(fac=1.0):
         return t.noisy(g(fac), 0.06)
     pts = []
+    if name == 'none':
+        return t, f  # empty: removes the beard of a standard skin (see Clothing.compose)
     if name == 'stubble':
         for x in range(1, 7):
             for y in (6, 7):
@@ -218,7 +317,7 @@ def beard(name):
     return t, f
 
 
-BEARDS = [('stubble', 'Dreitagebart', 'Stubble'), ('mustache', 'Schnurrbart', 'Mustache'), ('goatee', 'Kinnbart', 'Goatee'),
+BEARDS = [('none', 'Kein Bart', 'No beard'), ('stubble', 'Dreitagebart', 'Stubble'), ('mustache', 'Schnurrbart', 'Mustache'), ('goatee', 'Kinnbart', 'Goatee'),
           ('full', 'Vollbart', 'Full beard'), ('chinstrap', 'Kinnbart-Rahmen', 'Chinstrap')]
 
 
