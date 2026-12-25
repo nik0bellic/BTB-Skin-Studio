@@ -314,6 +314,9 @@ public class WardrobeScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		if (width < 160 || height < 100) {
+			return; // minimised or tiny window: nothing sensible to draw
+		}
 		ui.begin(g, font, mouseX, mouseY);
 		Theme t = ui.t;
 		int m = 8, top = 32, bottom = height - m;
@@ -390,6 +393,15 @@ public class WardrobeScreen extends Screen {
 			ui.rounded(tx, 7, w, 18, 9, act ? t.accent : hov ? t.surfaceHover : t.surface);
 			ui.text(label, tx + 10, 12, act ? t.onAccent : t.text);
 			ui.region(tx, 7, w, 18, () -> {
+				if (tb != tab) {
+					// a new tab starts clean: nothing tried on or playing from the tab before
+					selectedId = null;
+					adjustMode = false;
+					selectedSkin = null;
+					selectedEmote = null;
+					hoverEmote = null;
+					preview.emote = null;
+				}
 				tab = tb;
 				gridScroll = 0;
 				sideScroll = 0;

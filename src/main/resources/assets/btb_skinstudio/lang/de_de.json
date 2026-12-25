@@ -731,5 +731,6 @@
 	"btb.ui.emote_editor.loop": "Wiederholen",
 	"btb.ui.emote_editor.play": "Abspielen",
 	"btb.ui.emote_editor.pause": "Pause",
-	"btb.ui.emote_editor.hint": "Zeitleiste anklicken, Körperteil wählen, Regler ziehen – an dieser Stelle entsteht ein Keyframe, dazwischen wird weich übergeblendet. Leertaste spielt ab, Pfeiltasten bewegen Zeit und Körperteil, Entf löscht den Keyframe."
+	"btb.ui.emote_editor.hint": "Zeitleiste anklicken, Körperteil wählen, Regler ziehen – an dieser Stelle entsteht ein Keyframe, dazwischen wird weich übergeblendet. Leertaste spielt ab, Pfeiltasten bewegen Zeit und Körperteil, Entf löscht den Keyframe.",
+	"btb.emote.point_ahead": "Da vorne!"
 }

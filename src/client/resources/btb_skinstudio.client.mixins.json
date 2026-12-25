@@ -6,6 +6,7 @@
 		"AvatarRendererMixin",
 		"AbstractClientPlayerMixin",
 		"HumanoidModelMixin",
+		"ModelFeatureRendererMixin",
 		"PlayerModelMixin"
 	],
 	"injectors": {

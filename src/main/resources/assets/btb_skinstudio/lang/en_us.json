@@ -731,5 +731,6 @@
 	"btb.ui.emote_editor.loop": "Repeat",
 	"btb.ui.emote_editor.play": "Play",
 	"btb.ui.emote_editor.pause": "Pause",
-	"btb.ui.emote_editor.hint": "Click the timeline, pick a body part, drag a slider – a keyframe appears at that point, the pose is eased in between. Space plays, arrow keys move time and body part, Delete removes the keyframe."
+	"btb.ui.emote_editor.hint": "Click the timeline, pick a body part, drag a slider – a keyframe appears at that point, the pose is eased in between. Space plays, arrow keys move time and body part, Delete removes the keyframe.",
+	"btb.emote.point_ahead": "Right there!"
 }

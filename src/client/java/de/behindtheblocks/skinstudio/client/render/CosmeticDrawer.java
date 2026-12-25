@@ -71,21 +71,31 @@ public final class CosmeticDrawer {
 			}
 			poseStack.pushPose();
 			try {
-				partOf(model, part).translateAndRotate(poseStack);
+				// the model may be drawn in another pose than it has now (animation mods): see FinalPoses
+				PoseStack.Pose rootPose = poseStack.last().copy();
+				ModelPart mp = partOf(model, part);
+				int partIndex = FinalPoses.index(model, mp);
+				float[] atSubmit = FinalPoses.values(mp);
+				PoseStack restStack = new PoseStack();
+				applyAttachment(restStack, def, part);
+				applyAdjust(restStack, active.adjust(), def, part);
+				mp.translateAndRotate(poseStack);
 				applyAttachment(poseStack, def, part);
 				applyAdjust(poseStack, active.adjust(), def, part);
 				float faceY = faceOffset(def, state);
 				if (faceY != 0) {
 					poseStack.translate(0, faceY / 16f, 0); // Java space: +y is down
+					restStack.translate(0, faceY / 16f, 0);
 				}
+				org.joml.Matrix4f rest = new org.joml.Matrix4f(restStack.last().pose());
 				float bx = (root.pivotX - part.pivotX) / 16f;
 				float by = (root.pivotY - (24f - part.pivotY)) / 16f;
 				float bz = (root.pivotZ - part.pivotZ) / 16f;
-				collector.submitCustomGeometry(poseStack, opaqueType, (pose, buffer) -> de.behindtheblocks.skinstudio.client.Guard.run("cosmetic draw", () -> drawBone(pose.copy(), buffer, root, bx, by, bz, poses, light, overlay, mask, false, null)));
+				collector.submitCustomGeometry(poseStack, opaqueType, (pose, buffer) -> de.behindtheblocks.skinstudio.client.Guard.run("cosmetic draw", () -> drawBone(FinalPoses.resolve(pose, rootPose, state, partIndex, atSubmit, rest), buffer, root, bx, by, bz, poses, light, overlay, mask, false, null)));
 				if (mask != null) {
 					collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 						List<float[]> glass = new java.util.ArrayList<>();
-						drawBone(pose.copy(), buffer, root, bx, by, bz, poses, light, overlay, mask, true, glass);
+						drawBone(FinalPoses.resolve(pose, rootPose, state, partIndex, atSubmit, rest), buffer, root, bx, by, bz, poses, light, overlay, mask, true, glass);
 						// far faces first, so every glass face shows what lies behind it
 						glass.sort((a, b) -> Float.compare(b[0], a[0]));
 						for (float[] g : glass) {
@@ -98,7 +108,7 @@ public final class CosmeticDrawer {
 					});
 				}
 				if (glowType != null) {
-					collector.submitCustomGeometry(poseStack, glowType, (pose, buffer) -> de.behindtheblocks.skinstudio.client.Guard.run("cosmetic glow", () -> drawBone(pose.copy(), buffer, root, bx, by, bz, poses, FULL_BRIGHT, overlay, null, false, null)));
+					collector.submitCustomGeometry(poseStack, glowType, (pose, buffer) -> de.behindtheblocks.skinstudio.client.Guard.run("cosmetic glow", () -> drawBone(FinalPoses.resolve(pose, rootPose, state, partIndex, atSubmit, rest), buffer, root, bx, by, bz, poses, FULL_BRIGHT, overlay, null, false, null)));
 				}
 			} finally {
 				poseStack.popPose(); // always balanced, even if something above fails

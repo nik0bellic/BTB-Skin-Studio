@@ -92,6 +92,9 @@ public class EmoteScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		if (width < 160 || height < 100) {
+			return; // minimised or tiny window: nothing sensible to draw
+		}
 		if (fakeMouse != null) {
 			mouseX = fakeMouse[0];
 			mouseY = fakeMouse[1];

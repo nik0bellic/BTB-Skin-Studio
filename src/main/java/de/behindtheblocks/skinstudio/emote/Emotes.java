@@ -67,6 +67,14 @@ public final class Emotes {
 				.k(0, BODY, 0, 0, 0).k(1.0f, BODY, 0, 0, 0).k(1.35f, BODY, 9, -6, 0).k(2.8f, BODY, 9, -6, 0).k(3.2f, BODY, 0, 0, 0)
 				.k(0, RIGHT_LEG, 0, 0, 0).k(1.3f, RIGHT_LEG, -16, 0, 2).k(2.8f, RIGHT_LEG, -16, 0, 2).k(3.2f, RIGHT_LEG, 0, 0, 0)
 				.k(0, LEFT_LEG, 0, 0, 0).k(1.3f, LEFT_LEG, 10, 0, -2).k(2.8f, LEFT_LEG, 10, 0, -2).k(3.2f, LEFT_LEG, 0, 0, 0));
+		// "Over there!" straight away: no looking around, just point and lean in
+		add("point_ahead", 2.6f, false, anim()
+				.k(0, RIGHT_ARM, 0, 0, 0).k(0.35f, RIGHT_ARM, -104, -6, 0).k(0.5f, RIGHT_ARM, -92, -6, 0).k(2.2f, RIGHT_ARM, -92, -6, 0).k(2.6f, RIGHT_ARM, 0, 0, 0)
+				.k(0, LEFT_ARM, 0, 0, 0).k(0.35f, LEFT_ARM, 22, 0, -10).k(2.2f, LEFT_ARM, 22, 0, -10).k(2.6f, LEFT_ARM, 0, 0, 0)
+				.k(0, BODY, 0, 0, 0).k(0.4f, BODY, 9, -6, 0).k(2.2f, BODY, 9, -6, 0).k(2.6f, BODY, 0, 0, 0)
+				.k(0, HEAD, 0, 0, 0).k(0.4f, HEAD, -2, -4, 0).k(2.2f, HEAD, -2, -4, 0).k(2.6f, HEAD, 0, 0, 0)
+				.k(0, RIGHT_LEG, 0, 0, 0).k(0.35f, RIGHT_LEG, -16, 0, 2).k(2.2f, RIGHT_LEG, -16, 0, 2).k(2.6f, RIGHT_LEG, 0, 0, 0)
+				.k(0, LEFT_LEG, 0, 0, 0).k(0.35f, LEFT_LEG, 10, 0, -2).k(2.2f, LEFT_LEG, 10, 0, -2).k(2.6f, LEFT_LEG, 0, 0, 0));
 		add("facepalm", 3.0f, false, anim()
 				.k(0, RIGHT_ARM, 0, 0, 0).k(0.5f, RIGHT_ARM, -128, -6, 0).k(2.5f, RIGHT_ARM, -128, -6, 0).k(3.0f, RIGHT_ARM, 0, 0, 0)
 				.k(0, LEFT_ARM, 0, 0, 0).k(0.5f, LEFT_ARM, 4, 0, -4).k(2.5f, LEFT_ARM, 4, 0, -4).k(3.0f, LEFT_ARM, 0, 0, 0)

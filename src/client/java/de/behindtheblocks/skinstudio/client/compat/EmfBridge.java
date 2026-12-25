@@ -59,13 +59,9 @@ public final class EmfBridge {
 			}
 		}
 		if (p.preview()) {
-			// GUI previews: head and body stay still (EMF idle animations would make them sway)
-			for (int i = 0; i < 12; i++) {
-				now[i] = p.vanilla()[i];
-			}
-			for (int i = 24; i < 36; i++) {
-				now[i] = p.vanilla()[i];
-			}
+			// GUI previews show the still figure: no EMF idle animation at all (it made the arms jitter, and after
+			// tabbing out EMF's own state could leave the arms hanging too low)
+			System.arraycopy(p.vanilla(), 0, now, 0, now.length);
 		}
 		EmotePoser.restore(p.model(), now);
 		EmotePoser.applyAll(p.model(), p.body(), p.pose(), p.previewIdle());

@@ -44,7 +44,8 @@ public final class MenuCharacter {
 		Tooltip tip = Tooltip.create(Component.literal(Tr.t("btb.ui.wardrobe.tooltip")));
 		// free area to the right of the centred vanilla buttons (they are 200–204 px wide)
 		int zoneX = w / 2 + 112, zoneW = w - zoneX - 8;
-		int boxW = Math.min(130, zoneW), boxH = Math.min(Math.round(h * 0.52f), boxW * 2);
+		// as tall as there is room for: the figure's size follows the box height
+		int boxW = Math.min(170, zoneW), boxH = Math.min(Math.round(h * 0.66f), Math.round(boxW * 2.6f));
 		if (!ClientSettings.get().menuCharacter || boxW < 84 || boxH < 110) {
 			int bw = mc.font.width(label) + 20;
 			Screens.getWidgets(screen).add(Button.builder(Component.literal(label), b -> mc.gui.setScreen(new WardrobeScreen(screen)))
@@ -52,7 +53,7 @@ public final class MenuCharacter {
 			return;
 		}
 		int x0 = zoneX + (zoneW - boxW) / 2;
-		int y0 = Math.max(40, (h - boxH - 26) / 2 + 14);
+		int y0 = Math.max(30, (h - boxH - 26) / 2 + 10);
 		int y1 = y0 + boxH;
 		int bw = Math.max(boxW - 10, mc.font.width(label) + 20);
 		Screens.getWidgets(screen).add(Button.builder(Component.literal(label), b -> mc.gui.setScreen(new WardrobeScreen(screen)))
@@ -86,12 +87,13 @@ public final class MenuCharacter {
 	}
 
 	private static void draw(Minecraft mc, GuiGraphicsExtractor g, PlayerPreview preview, int x0, int y0, int boxW, int y1, int mouseX, int mouseY, boolean follow) {
-		// name tag above the figure
+		// name tag right above the head (like in the world), not at the top of the box
 		String name = mc.getUser().getName();
 		int cx = x0 + boxW / 2;
 		int nw = mc.font.width(name) + 10;
-		g.fill(cx - nw / 2, y0 - 16, cx + nw / 2, y0 - 4, 0x80000000);
-		g.text(mc.font, name, cx - mc.font.width(name) / 2, y0 - 14, 0xFFFFFFFF, false);
+		int ny = Math.max(2, Math.round(preview.headTopY(y0 - 2, y1)) - 16);
+		g.fill(cx - nw / 2, ny, cx + nw / 2, ny + 12, 0x80000000);
+		g.text(mc.font, name, cx - mc.font.width(name) / 2, ny + 2, 0xFFFFFFFF, false);
 		// soft shadow under the feet
 		int sw = boxW / 3;
 		for (int i = 0; i < 4; i++) {

@@ -134,16 +134,40 @@ public final class EmotePoser {
 		part.x = p.x;
 		part.y = p.y;
 		part.z = p.z;
+		float ox = part.xRot, oz = part.zRot;
 		Matrix3f m = new Matrix3f(r).mul(new Matrix3f().rotationZYX(part.zRot, part.yRot, part.xRot));
-		// back to the Z·Y·X angles ModelPart uses
+		// back to the Z·Y·X angles ModelPart uses. Every rotation has two such angle sets; the one closest to the
+		// part's own tilt is kept, so a figure turning around (e.g. ghast dance) does not get its head angles
+		// flipped by 180° – other mods (EMF / Fresh Animations) read these angles and would turn the head upside down
 		float sy = Math.max(-1, Math.min(1, -m.m02()));
-		part.yRot = (float) Math.asin(sy);
+		float y1 = (float) Math.asin(sy);
+		float x1, z1;
 		if (Math.abs(sy) < 0.9999f) {
-			part.xRot = (float) Math.atan2(m.m12(), m.m22());
-			part.zRot = (float) Math.atan2(m.m01(), m.m00());
+			x1 = (float) Math.atan2(m.m12(), m.m22());
+			z1 = (float) Math.atan2(m.m01(), m.m00());
 		} else {
-			part.xRot = (float) Math.atan2(-m.m21(), m.m11());
-			part.zRot = 0;
+			x1 = (float) Math.atan2(-m.m21(), m.m11());
+			z1 = 0;
 		}
+		float y2 = (float) Math.PI - y1, x2 = x1 + (float) Math.PI, z2 = z1 + (float) Math.PI;
+		if (angleDist(x2, ox) + angleDist(z2, oz) < angleDist(x1, ox) + angleDist(z1, oz)) {
+			part.xRot = wrap(x2, ox);
+			part.yRot = y2;
+			part.zRot = wrap(z2, oz);
+		} else {
+			part.xRot = wrap(x1, ox);
+			part.yRot = y1;
+			part.zRot = wrap(z1, oz);
+		}
+	}
+
+	private static float angleDist(float a, float b) {
+		float d = (float) Math.IEEEremainder(a - b, Math.PI * 2);
+		return Math.abs(d);
+	}
+
+	/** {@code a} shifted by whole turns to lie closest to {@code near}. */
+	private static float wrap(float a, float near) {
+		return near + (float) Math.IEEEremainder(a - near, Math.PI * 2);
 	}
 }

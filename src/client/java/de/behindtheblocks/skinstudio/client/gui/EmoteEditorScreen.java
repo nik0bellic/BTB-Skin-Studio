@@ -238,6 +238,9 @@ public class EmoteEditorScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		if (width < 160 || height < 100) {
+			return; // minimised or tiny window: nothing sensible to draw
+		}
 		if (playing) {
 			float t = playFrom + (System.nanoTime() - playStart) / 1e9f;
 			time = emote.duration <= 0 ? 0 : t % emote.duration;

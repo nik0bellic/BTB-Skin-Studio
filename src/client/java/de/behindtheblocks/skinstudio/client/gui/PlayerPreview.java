@@ -184,6 +184,14 @@ public final class PlayerPreview {
 	/** Skin to show instead of the worn one (try-on in the skin list); null = current. */
 	public de.behindtheblocks.skinstudio.skin.SkinData skinOverride;
 
+	/** Screen y of the top of the head for a figure drawn into the box y0..y1 (e.g. to put a name tag right above it). */
+	public float headTopY(int y0, int y1) {
+		float h = y1 - y0;
+		float size = h * 0.42f * zoom * scale;
+		float feet = (y0 + y1) / 2f + (0.9f + 0.06f + shift * 1.8f + lift) * size;
+		return feet - 1.875f * size;
+	}
+
 	/** Drag rotates the model. */
 	public void drag(double dx, double dy) {
 		yaw = (yaw + (float) dx * 1.6f) % 360;
@@ -191,6 +199,18 @@ public final class PlayerPreview {
 	}
 
 	public void draw(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, List<ActiveCosmetic> cosmetics) {
+		if (x1 - x0 < 8 || y1 - y0 < 8) {
+			return; // no room (e.g. the window was minimised): drawing with size 0 breaks the matrices
+		}
+		try {
+			drawFigure(g, x0, y0, x1, y1, cosmetics);
+		} catch (RuntimeException e) {
+			// a broken skin, cosmetic or another mod's hook must never take the menu down
+			de.behindtheblocks.skinstudio.client.Guard.report("preview figure", e);
+		}
+	}
+
+	private void drawFigure(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, List<ActiveCosmetic> cosmetics) {
 		zoom += (focus.zoom - zoom) * 0.2f;
 		shift += (focus.shift - shift) * 0.2f;
 		AvatarRenderState state = createState();
@@ -324,6 +344,8 @@ public final class PlayerPreview {
 				skin = de.behindtheblocks.skinstudio.client.skin.ClientSkins.toPlayerSkin(chosen, skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin,
 						de.behindtheblocks.skinstudio.client.data.ClientSettings.get().blinkSelf ? 0 : -1);
 			}
+			// the cape picked on the cape screen, also before joining a world
+			skin = de.behindtheblocks.skinstudio.client.skin.ClientSkins.withCapeChoice(skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin);
 		}
 		s.skin = skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin;
 		s.showCape = de.behindtheblocks.skinstudio.client.data.ClientSettings.get().showCape;

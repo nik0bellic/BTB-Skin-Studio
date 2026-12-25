@@ -20,6 +20,9 @@ public final class GuiFit {
 	/** Call first thing in {@code init()}; updates the screen's width/height when the scale changes. */
 	public static void fit(Screen screen) {
 		Window w = Minecraft.getInstance().getWindow();
+		if (w.getWidth() <= 0 || w.getHeight() <= 0) {
+			return; // minimised (tabbed out): keep everything as it is until the window has a size again
+		}
 		int cur = w.getGuiScale();
 		if (cur != applied) {
 			original = cur; // the game recalculated the scale (resize, option change): start from that

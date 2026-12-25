@@ -123,6 +123,9 @@ public class CapeScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		if (width < 160 || height < 100) {
+			return; // minimised or tiny window: nothing sensible to draw
+		}
 		ui.begin(g, font, mouseX, mouseY);
 		Theme t = ui.t;
 		int m = 8, top = 32, bottom = height - m;

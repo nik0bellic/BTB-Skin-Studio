@@ -55,7 +55,13 @@ final class AutoTest {
 		ClientTickEvents.END_CLIENT_TICK.register(AutoTest::tick);
 	}
 
+	private static int walkTicks;
+
 	private static void tick(Minecraft mc) {
+		if (walkTicks > 0) {
+			walkTicks--;
+			mc.options.keyUp.setDown(walkTicks > 0);
+		}
 		if (!started) {
 			if (mc.player == null || mc.level == null || CosmeticLibrary.get().revision() == 0) {
 				return;
@@ -174,6 +180,14 @@ final class AutoTest {
 				}
 			}
 			case "emote" -> de.behindtheblocks.skinstudio.client.emote.ClientEmotes.play(a[1]);
+			case "walk" -> {
+				walkTicks = Integer.parseInt(a[1]);
+				mc.options.keyUp.setDown(true);
+			}
+			case "fly" -> {
+				mc.player.getAbilities().flying = Boolean.parseBoolean(a[1]);
+				mc.player.onUpdateAbilities();
+			}
 			case "emoteown" -> {
 				var own = de.behindtheblocks.skinstudio.client.emote.CustomEmoteLibrary.ids();
 				if (!own.isEmpty()) {
