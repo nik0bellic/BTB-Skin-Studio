@@ -116,7 +116,7 @@ public final class CosmeticDrawer {
 		}
 
 		if (def.glow != null && ClientSettings.get().glowEffects) {
-			submitGlow(poseStack, collector, model, def, active.adjust(), state.ageInTicks);
+			submitGlow(poseStack, collector, model, def, active.adjust(), state.ageInTicks, !Boolean.TRUE.equals(state.getData(CosmeticRenderData.PREVIEW)));
 		}
 	}
 
@@ -328,7 +328,7 @@ public final class CosmeticDrawer {
 	// ----------------------------------------------------------------- visual light halo
 
 	private static void submitGlow(PoseStack poseStack, SubmitNodeCollector collector, PlayerModel model, CosmeticDefinition def,
-								   de.behindtheblocks.skinstudio.loadout.Loadout.Adjust adjust, float ageInTicks) {
+								   de.behindtheblocks.skinstudio.loadout.Loadout.Adjust adjust, float ageInTicks, boolean inWorld) {
 		CosmeticDefinition.Glow g = def.glow;
 		AttachmentPoint ap = def.attachment;
 		poseStack.pushPose();
@@ -343,10 +343,28 @@ public final class CosmeticDrawer {
 		int alpha = Math.round(255 * g.intensity * flicker);
 		int color = (Math.max(0, Math.min(255, alpha)) << 24) | (g.color & 0xFFFFFF);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(GlowTexture.id()), (pose, buffer) -> {
-			// three crossed planes: looks round from every angle without needing the camera orientation
-			quad(pose, buffer, color, cx - r, cy - r, cz, cx + r, cy - r, cz, cx + r, cy + r, cz, cx - r, cy + r, cz);
-			quad(pose, buffer, color, cx, cy - r, cz - r, cx, cy - r, cz + r, cx, cy + r, cz + r, cx, cy + r, cz - r);
-			quad(pose, buffer, color, cx - r, cy, cz - r, cx + r, cy, cz - r, cx + r, cy, cz + r, cx - r, cy, cz + r);
+			if (inWorld) {
+				// one soft disc that always faces the camera (crossed planes showed as a flat smear from some angles)
+				var cam = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
+				org.joml.Vector3f c = pose.pose().transformPosition(cx, cy, cz, new org.joml.Vector3f());
+				float scale = pose.pose().getScale(new org.joml.Vector3f()).x();
+				float rr = r * scale;
+				org.joml.Vector3fc left = cam.leftVector(), up = cam.upVector();
+				float[][] v = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
+				for (int pass = 0; pass < 2; pass++) {
+					for (int i = 0; i < 4; i++) {
+						float[] q = v[pass == 0 ? i : 3 - i];
+						float x = c.x + (left.x() * q[0] + up.x() * q[1]) * rr;
+						float y = c.y + (left.y() * q[0] + up.y() * q[1]) * rr;
+						float z = c.z + (left.z() * q[0] + up.z() * q[1]) * rr;
+						buffer.addVertex(x, y, z).setColor(color).setUv(q[2], q[3])
+								.setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(0, 1, 0);
+					}
+				}
+			} else {
+				// GUI preview: a disc facing the viewer
+				quad(pose, buffer, color, cx - r, cy - r, cz, cx + r, cy - r, cz, cx + r, cy + r, cz, cx - r, cy + r, cz);
+			}
 		});
 		poseStack.popPose();
 	}

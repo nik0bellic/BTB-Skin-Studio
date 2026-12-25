@@ -163,7 +163,7 @@ def halloween():
     m.box(glow, (-4.6, 23.6, -4.75), (9.2, 9.2, 0.1), faces(transparent, front=glow_face), emissive=faces(transparent, front=glow_face))
     items.append(('pumpkin_head', meta(ns, 'pumpkin_head', 'Kürbiskopf', 'Pumpkin Head', 'helmet', 'Ein geschnitzter Kürbis – das Gesicht flackert wie Kerzenlicht.',
                                        'A carved pumpkin – the face flickers like candlelight.', animations=['animation.btb_halloween.pumpkin'],
-                                       hide_layers=['hat'], glow={'color': '#FFB040', 'size': 6, 'intensity': 0.35, 'offset': [0, 4, -5], 'flicker': True},
+                                       hide_layers=['hat'], glow={'color': '#FFB040', 'size': 6, 'intensity': 0.35, 'offset': [0, -4, -5.5], 'flicker': True},
                                        tags=['halloween', 'kürbis']), m,
                   {'animation.btb_halloween.pumpkin': anim(glow={'scale': [1, 1, '1 + math.sin(q.anim_time * 900) * 0.3']})}, HEAD, 'front'))
 

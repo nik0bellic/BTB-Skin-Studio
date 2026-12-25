@@ -250,6 +250,14 @@ public final class SkinIO {
 				if (img.getWidth() == img.getHeight() * 2) {
 					png = Images.png(convertLegacy(img));
 				}
+				// an own body geometry (thin limbs, longer body …): redraw the texture for the standard model
+				boolean thin = g != null && thinArms(g);
+				var remapped = g == null ? null : de.behindtheblocks.skinstudio.bedrock.SkinGeometryRemap.remap(Images.read(png, texName), g, slim || thin);
+				if (remapped != null) {
+					png = Images.png(remapped.texture());
+					g = remapped.rest();
+					slim = slim || thin;
+				}
 				GeoModel acc = g == null ? null : BedrockImporter.extractAccessories(g);
 				String id = "bedrock:" + packId + "/" + BedrockImporter.sanitize(loc);
 				Map<String, String> names = new LinkedHashMap<>();
@@ -260,6 +268,20 @@ public final class SkinIO {
 			}
 		}
 		return out;
+	}
+
+	/** Arms narrower than the standard 4 px (e.g. skeleton-like characters): shown with the slim arm model. */
+	private static boolean thinArms(GeoModel g) {
+		for (GeoBone b : g.bones) {
+			if (b.name.equalsIgnoreCase("rightArm") || b.name.equalsIgnoreCase("leftArm")) {
+				for (GeoCube c : b.cubes) {
+					if (c.inflate == 0 && c.size[1] >= 10 && c.size[0] < 3.5f) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	private static boolean hasSlimArms(GeoModel g) {

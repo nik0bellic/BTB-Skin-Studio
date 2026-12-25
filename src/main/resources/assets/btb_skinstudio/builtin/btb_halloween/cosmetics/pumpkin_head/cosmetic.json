@@ -26,8 +26,8 @@
     "intensity": 0.35,
     "offset": [
       0,
-      4,
-      -5
+      -4,
+      -5.5
     ],
     "flicker": true
   },
