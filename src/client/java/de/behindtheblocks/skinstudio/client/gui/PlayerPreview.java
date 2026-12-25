@@ -52,6 +52,127 @@ public final class PlayerPreview {
 	/** Item held with {@link #poseOverride} (e.g. "minecraft:diamond"), or null. */
 	public String itemOverride;
 
+	// little 2D particles for emotes in the GUI (the world particles do not exist in a menu)
+	private final java.util.List<float[]> sparks = new java.util.ArrayList<>();
+	private long sparkLast;
+	private float sparkAcc;
+	private final java.util.Random sparkRandom = new java.util.Random();
+
+	private void drawEmoteParticles(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
+		long now = System.nanoTime();
+		float dt = sparkLast == 0 ? 0 : Math.min(0.1f, (now - sparkLast) / 1e9f);
+		sparkLast = now;
+		String id = poseOverride == null ? emote : null;
+		if (!de.behindtheblocks.skinstudio.client.data.ClientSettings.get().particles) {
+			sparks.clear();
+			return;
+		}
+		float w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2f;
+		float rate = id == null ? 0 : switch (id) {
+			case "mine", "woodpunch" -> 9;
+			case "cookie", "potion", "heart" -> 5;
+			case "diamonds", "cheer" -> 10;
+			case "dance", "ghast_dance" -> 4;
+			default -> 0;
+		};
+		java.util.Random r = sparkRandom;
+		sparkAcc += rate * dt;
+		while (sparkAcc >= 1 && sparks.size() < 80) {
+			sparkAcc--;
+			float px = cx, py = y0 + h * 0.5f;
+			float vx = (r.nextFloat() - 0.5f) * 30, vy = -20 - r.nextFloat() * 30;
+			float life = 0.8f + r.nextFloat() * 0.5f;
+			float size = Math.max(2, h / 90f);
+			int color = 0xFFFFFFFF;
+			switch (id) {
+				case "mine" -> {
+					px = cx + w * 0.2f;
+					py = y0 + h * 0.62f;
+					vx = 10 + r.nextFloat() * 40;
+					vy = -30 - r.nextFloat() * 40;
+					color = 0xFF8A8A8A;
+				}
+				case "woodpunch" -> {
+					px = cx + w * 0.2f;
+					py = y0 + h * 0.5f;
+					vx = 10 + r.nextFloat() * 40;
+					vy = -20 - r.nextFloat() * 30;
+					color = 0xFF7A5230;
+				}
+				case "cookie" -> {
+					px = cx + w * 0.05f;
+					py = y0 + h * 0.3f;
+					vx = (r.nextFloat() - 0.5f) * 15;
+					vy = 10 + r.nextFloat() * 15;
+					color = 0xFFC4894A;
+				}
+				case "potion" -> {
+					px = cx + w * 0.05f;
+					py = y0 + h * 0.28f;
+					vx = (r.nextFloat() - 0.5f) * 25;
+					vy = -10 - r.nextFloat() * 15;
+					color = 0xFF6F5AFF;
+				}
+				case "diamonds" -> {
+					px = cx + w * 0.15f + (r.nextFloat() - 0.5f) * w * 0.2f;
+					py = y0 + h * 0.45f;
+					vy = -10 - r.nextFloat() * 15;
+					color = 0xFF3CD0F0;
+				}
+				case "heart" -> {
+					px = cx + (r.nextFloat() - 0.5f) * w * 0.2f;
+					py = y0 + h * 0.12f;
+					vx = (r.nextFloat() - 0.5f) * 10;
+					vy = -15 - r.nextFloat() * 10;
+					color = 0xFFE8344E;
+					size *= 1.6f;
+					life = 1.4f;
+				}
+				case "dance", "ghast_dance" -> {
+					px = cx + (r.nextFloat() - 0.5f) * w * 0.5f;
+					py = y0 + h * 0.15f;
+					vy = -12 - r.nextFloat() * 10;
+					size *= 1.4f;
+					life = 1.3f;
+					color = java.awt.Color.HSBtoRGB(r.nextFloat(), 0.8f, 1f) | 0xFF000000;
+				}
+				case "cheer" -> {
+					px = cx + (r.nextFloat() - 0.5f) * w * 0.3f;
+					py = y0 + h * 0.15f;
+					vx = (r.nextFloat() - 0.5f) * 40;
+					vy = -40 - r.nextFloat() * 30;
+					color = java.awt.Color.HSBtoRGB(r.nextFloat(), 0.9f, 1f) | 0xFF000000;
+				}
+				default -> {
+				}
+			}
+			sparks.add(new float[]{px, py, vx, vy, 0, life, size, Float.intBitsToFloat(color)});
+		}
+		boolean gravity = id != null && (id.equals("mine") || id.equals("woodpunch") || id.equals("cookie"));
+		for (var it = sparks.iterator(); it.hasNext(); ) {
+			float[] p = it.next();
+			p[4] += dt;
+			if (p[4] >= p[5]) {
+				it.remove();
+				continue;
+			}
+			p[2] *= 1 - 0.5f * dt;
+			p[3] += (gravity ? 140 : -6) * dt;
+			p[0] += p[2] * dt;
+			p[1] += p[3] * dt;
+			int a = (int) (255 * Math.min(1, (p[5] - p[4]) / 0.35f));
+			int c = Float.floatToRawIntBits(p[7]);
+			int sz = Math.max(1, Math.round(p[6]));
+			int px = Math.round(p[0]), py = Math.round(p[1]);
+			if (px >= x0 && py >= y0 && px + sz <= x1 && py + sz <= y1) {
+				g.fill(px, py, px + sz, py + sz, a << 24 | c & 0xFFFFFF);
+			}
+		}
+		if (id == null && sparks.isEmpty()) {
+			sparkAcc = 0;
+		}
+	}
+
 	public void playEmote(String id) {
 		emote = id;
 		emoteStart = System.nanoTime();
@@ -131,7 +252,8 @@ public final class PlayerPreview {
 		// the emote's item (after the reset above: a spyglass needs the "using" flag)
 		var held = poseOverride != null ? de.behindtheblocks.skinstudio.client.emote.ClientEmotes.item(itemOverride)
 				: de.behindtheblocks.skinstudio.client.emote.ClientEmotes.itemOf(emote);
-		if (held != null && net.minecraft.client.Minecraft.getInstance().player != null) {
+		if (held != null) {
+			// also in the main menu: without a player the item is drawn with its plain model
 			de.behindtheblocks.skinstudio.client.emote.ClientEmotes.hold(state, held, net.minecraft.client.Minecraft.getInstance().player);
 		}
 		if (skinOverride != null) {
@@ -173,6 +295,7 @@ public final class PlayerPreview {
 		rotation.mul(xRotation);
 		Vector3f translation = new Vector3f(0, state.boundingBoxHeight / 2 + 0.06f + shift * 1.8f + lift, 0);
 		g.entity(state, size, translation, rotation, xRotation, x0, y0, x1, y1);
+		drawEmoteParticles(g, x0, y0, x1, y1);
 	}
 
 	/**
@@ -198,7 +321,8 @@ public final class PlayerPreview {
 			skin = skinLookup.get();
 			var chosen = de.behindtheblocks.skinstudio.client.skin.SkinLibrary.get().find(de.behindtheblocks.skinstudio.client.data.Wardrobe.get().skin());
 			if (chosen != null) {
-				skin = de.behindtheblocks.skinstudio.client.skin.ClientSkins.toPlayerSkin(chosen, skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin);
+				skin = de.behindtheblocks.skinstudio.client.skin.ClientSkins.toPlayerSkin(chosen, skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin,
+						de.behindtheblocks.skinstudio.client.data.ClientSettings.get().blinkSelf ? 0 : -1);
 			}
 		}
 		s.skin = skin == null ? DefaultPlayerSkin.getDefaultSkin() : skin;

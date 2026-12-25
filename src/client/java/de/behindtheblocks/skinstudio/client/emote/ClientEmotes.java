@@ -182,8 +182,17 @@ public final class ClientEmotes {
 		if (key == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(key)) {
 			return null;
 		}
-		var stack = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key));
-		return stack.isEmpty() ? null : stack;
+		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key);
+		// in the main menu (no world loaded yet) item components may not be bound: no item then instead of a crash
+		if (item == null || item == net.minecraft.world.item.Items.AIR || !item.builtInRegistryHolder().areComponentsBound()) {
+			return null;
+		}
+		try {
+			var stack = new net.minecraft.world.item.ItemStack(item);
+			return stack.isEmpty() ? null : stack;
+		} catch (NullPointerException | IllegalStateException e) {
+			return null;
+		}
 	}
 
 	/**
@@ -194,13 +203,23 @@ public final class ClientEmotes {
 			net.minecraft.world.entity.LivingEntity entity) {
 		var resolver = Minecraft.getInstance().getItemModelResolver();
 		state.rightHandItemStack = held;
-		resolver.updateForLiving(state.rightHandItemState, held, net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+		resolve(resolver, state.rightHandItemState, held, net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
 		if (held.is(net.minecraft.world.item.Items.SPYGLASS)) {
 			state.isUsingItem = true;
 			state.useItemHand = state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT
 					? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
 			state.swingAnimation = 0;
-			resolver.updateForLiving(state.heldOnHead, held, net.minecraft.world.item.ItemDisplayContext.HEAD, entity);
+			resolve(resolver, state.heldOnHead, held, net.minecraft.world.item.ItemDisplayContext.HEAD, entity);
+		}
+	}
+
+	/** Item model for a hand; without an entity (main menu, no world) the plain item model is used. */
+	private static void resolve(net.minecraft.client.renderer.item.ItemModelResolver resolver, net.minecraft.client.renderer.item.ItemStackRenderState out,
+			net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.ItemDisplayContext ctx, net.minecraft.world.entity.LivingEntity entity) {
+		if (entity != null) {
+			resolver.updateForLiving(out, stack, ctx, entity);
+		} else {
+			resolver.updateForTopItem(out, stack, ctx, null, null, 0);
 		}
 	}
 

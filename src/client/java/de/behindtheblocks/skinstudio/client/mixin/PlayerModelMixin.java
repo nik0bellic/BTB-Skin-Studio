@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Applies a playing emote on top of the vanilla pose (blended in and out). Cosmetics follow automatically. */
-@Mixin(value = PlayerModel.class, priority = 1500) // after other animation mods (e.g. Not Enough Animations)
+@Mixin(value = PlayerModel.class, priority = 500) // with EMF the pose is re-applied after its animation (EmfBridge)
 public abstract class PlayerModelMixin {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
 	private void btbSkinStudio$emote(AvatarRenderState state, CallbackInfo ci) {
@@ -23,25 +23,13 @@ public abstract class PlayerModelMixin {
 	private void btbSkinStudio$emoteImpl(AvatarRenderState state, CallbackInfo ci) {
 		PlayerModel model = (PlayerModel) (Object) this;
 		float[] body = state.getData(CosmeticRenderData.BODY);
-		if (body != null) {
-			// head size and the thickness of arms and legs (length stays, so feet and hands keep their place)
-			model.head.xScale = model.head.yScale = model.head.zScale = body[1];
-			model.rightArm.xScale = model.rightArm.zScale = body[2];
-			model.leftArm.xScale = model.leftArm.zScale = body[2];
-			model.rightLeg.xScale = model.rightLeg.zScale = body[3];
-			model.leftLeg.xScale = model.leftLeg.zScale = body[3];
-		}
 		float[] pose = state.getData(CosmeticRenderData.EMOTE);
-		if (pose == null) {
-			if (Boolean.TRUE.equals(state.getData(CosmeticRenderData.PREVIEW))) {
-				// GUI previews: no idle arm sway – in a small still picture it only looks like jitter
-				model.rightArm.xRot = 0;
-				model.rightArm.zRot = 0.05f;
-				model.leftArm.xRot = 0;
-				model.leftArm.zRot = -0.05f;
-			}
-			return;
-		}
-		de.behindtheblocks.skinstudio.client.emote.EmotePoser.apply(model, pose);
+		boolean preview = Boolean.TRUE.equals(state.getData(CosmeticRenderData.PREVIEW));
+		boolean previewIdle = pose == null && preview;
+		// with Entity Model Features the pose is applied again after EMF animated the model (see EmfBridge)
+		boolean emf = de.behindtheblocks.skinstudio.client.compat.EmfBridge.active();
+		float[] vanilla = emf ? de.behindtheblocks.skinstudio.client.emote.EmotePoser.snapshot(model) : null;
+		de.behindtheblocks.skinstudio.client.emote.EmotePoser.applyAll(model, body, pose, previewIdle);
+		de.behindtheblocks.skinstudio.client.compat.EmfBridge.remember(model, body, pose, previewIdle, preview, vanilla);
 	}
 }

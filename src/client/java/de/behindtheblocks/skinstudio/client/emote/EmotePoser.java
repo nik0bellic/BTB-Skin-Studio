@@ -3,6 +3,7 @@ package de.behindtheblocks.skinstudio.client.emote;
 import de.behindtheblocks.skinstudio.emote.Emotes;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
 
@@ -18,6 +19,62 @@ public final class EmotePoser {
 	private static final Vector3f FEET = new Vector3f(0, 24, 0);
 
 	private EmotePoser() {
+	}
+
+	private static ModelPart[] parts(PlayerModel m) {
+		return new ModelPart[]{m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+	}
+
+	/** Position and rotation of the six main parts (6 × 6 values), e.g. to restore them after another mod animated the model. */
+	public static float[] snapshot(PlayerModel model) {
+		float[] out = new float[36];
+		int i = 0;
+		for (ModelPart p : parts(model)) {
+			out[i++] = p.x;
+			out[i++] = p.y;
+			out[i++] = p.z;
+			out[i++] = p.xRot;
+			out[i++] = p.yRot;
+			out[i++] = p.zRot;
+		}
+		return out;
+	}
+
+	public static void restore(PlayerModel model, float[] v) {
+		int i = 0;
+		for (ModelPart p : parts(model)) {
+			p.x = v[i++];
+			p.y = v[i++];
+			p.z = v[i++];
+			p.xRot = v[i++];
+			p.yRot = v[i++];
+			p.zRot = v[i++];
+		}
+	}
+
+	/**
+	 * Everything BTB changes on the player model: body proportions, the emote pose, and in GUI previews the arms
+	 * held still (no idle sway – in a small still picture it only looks like jitter).
+	 */
+	public static void applyAll(PlayerModel model, float[] body, float[] pose, boolean previewIdle) {
+		if (body != null) {
+			// head size and the thickness of arms and legs (length stays, so feet and hands keep their place)
+			model.head.xScale = model.head.yScale = model.head.zScale = body[1];
+			model.rightArm.xScale = model.rightArm.zScale = body[2];
+			model.leftArm.xScale = model.leftArm.zScale = body[2];
+			model.rightLeg.xScale = model.rightLeg.zScale = body[3];
+			model.leftLeg.xScale = model.leftLeg.zScale = body[3];
+		}
+		if (pose == null) {
+			if (previewIdle) {
+				model.rightArm.xRot = 0;
+				model.rightArm.zRot = 0.05f;
+				model.leftArm.xRot = 0;
+				model.leftArm.zRot = -0.05f;
+			}
+		} else {
+			apply(model, pose);
+		}
 	}
 
 	public static void apply(HumanoidModel<?> model, float[] pose) {

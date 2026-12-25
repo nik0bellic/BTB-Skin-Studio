@@ -177,6 +177,22 @@ public final class CosmeticDrawer {
 	}
 
 	/** Per bone 9 floats: rotation (deg), position (px, Bedrock), scale. */
+	/** Blink animations of animated eyes (extras) follow the blink settings like skin blinking does. */
+	private static boolean isBlinkAnimation(String name) {
+		return name != null && (name.contains("blink") || name.endsWith("big_eyes") || name.endsWith("sleepy_eyes"));
+	}
+
+	private static boolean blinkSuppressed(AvatarRenderState state) {
+		ClientSettings cfg = ClientSettings.get();
+		if (!cfg.blinking) {
+			return true;
+		}
+		java.util.UUID id = state.getData(CosmeticRenderData.PLAYER);
+		boolean self = id == null ? Boolean.TRUE.equals(state.getData(CosmeticRenderData.PREVIEW))
+				: de.behindtheblocks.skinstudio.client.skin.ClientSkins.isSelf(id);
+		return self && !cfg.blinkSelf;
+	}
+
 	static float[] samplePoses(ActiveCosmetic active, AvatarRenderState state) {
 		BakedModel baked = active.baked();
 		Map<String, CosmeticAnimation> anims = active.asset().animations;
@@ -197,8 +213,9 @@ public final class CosmeticDrawer {
 		CTX.headPitch = state.xRot;
 		CTX.headYaw = state.yRot;
 		float[] v = new float[3];
+		boolean noBlink = blinkSuppressed(state);
 		for (CosmeticAnimation a : anims.values()) {
-			if (!play.isEmpty() && !play.contains(a.name)) {
+			if (!play.isEmpty() && !play.contains(a.name) || noBlink && isBlinkAnimation(a.name)) {
 				continue;
 			}
 			float t = a.localTime(seconds);

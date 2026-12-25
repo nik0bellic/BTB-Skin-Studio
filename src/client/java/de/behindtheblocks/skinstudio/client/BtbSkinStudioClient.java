@@ -73,6 +73,7 @@ public final class BtbSkinStudioClient implements ClientModInitializer {
 		ClientCosmeticSync.register();
 		de.behindtheblocks.skinstudio.client.emote.ClientEmotes.register();
 		SkinStudioCommands.register();
+		de.behindtheblocks.skinstudio.client.compat.EmfBridge.register();
 		AutoTest.init();
 		de.behindtheblocks.skinstudio.client.gui.WardrobeScreen.registerMenuButtons();
 
