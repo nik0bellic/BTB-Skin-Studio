@@ -18,7 +18,7 @@
 ## Was die Mod kann
 
 **Menüfigur wie in Bedrock**
-- Im Haupt- und Pausenmenü steht die eigene Figur in 3D mit allen Cosmetics, schaut dem Mauszeiger nach und lässt sich mit der Maus drehen; darunter der Button „Garderobe“ (abschaltbar)
+- Im Haupt- und Pausenmenü steht die eigene Figur groß in 3D mit allen Cosmetics und dem Namen direkt über dem Kopf, schaut dem Mauszeiger nach und lässt sich mit der Maus drehen; darunter der Button „Garderobe“ (abschaltbar). Das gewählte Cape ist schon vor dem Betreten einer Welt zu sehen
 
 ![Hauptmenü](docs/modrinth/10_title_de.jpg)
 
@@ -40,11 +40,11 @@
 **Skins (Reiter „Skins“)**
 - Alle Minecraft-Standard-Skins (Steve, Alex, Ari, Efe, Kai, Makena, Noor, Sunny, Zuri – breit und schmal) direkt auswählbar
 - Eigene Skins importieren (PNG oder `.btbskin`, Armmodell wird erkannt, 64×32 wird umgewandelt) und beliebig viele speichern
-- **Skin-Packs wie in Bedrock:** Bedrock-Skin-Packs (Ordner, `.zip`, `.mcpack` mit `skins.json`) in `skin_packs/` legen – alle Skins erscheinen als Sammlung, inklusive 3D-Zusatzteilen und übersetzten Namen
+- **Skin-Packs wie in Bedrock:** Bedrock-Skin-Packs (Ordner, `.zip`, `.mcpack` mit `skins.json`) in `skin_packs/` legen – alle Skins erscheinen als Sammlung, inklusive 3D-Zusatzteilen und übersetzten Namen. Skins mit eigenem Körpermodell (z. B. dünne Arme, längerer Körper wie Jack Skellington) werden beim Laden auf das Java-Modell umgerechnet und sehen richtig aus
 - **Bedrock suchen:** findet Bedrock-Installationen auf dem PC (Windows Store/GDK, Preview, mcpelauncher unter Linux) und listet Skin-Packs, Character-Creator-Teile und Skins, die sich übernehmen lassen
 - Jederzeit zurück zum Account-Skin; Mitspieler mit der Mod sehen den gewählten Skin
 - **3D-Hautebenen** (Einstellung): Hut-, Jacken-, Ärmel- und Hosenebene als echte Voxel wie in Bedrock – dezent (Kopf ¾ Pixel, Körper ½ Pixel tief), mit geschlossenen Kanten, pro Körperteil (Kopf/Körper/Arme/Beine) oder ganz abschaltbar
-- **Blinzeln:** Skins blinzeln ab und zu; die Augen werden im Skin automatisch gefunden (auch mehrere Pixel hoch). Abschaltbar – insgesamt oder nur für den eigenen Skin
+- **Blinzeln:** Skins blinzeln ab und zu; die Augen werden im Skin automatisch gefunden (auch 3×3 Pixel groß), der Mund bleibt offen (Zähne zählen nicht als Augen) und die Lider haben die Hautfarbe neben den Augen. Abschaltbar – insgesamt oder nur für den eigenen Skin (gilt auch für animierte Augen)
 - **Eigener Bedrock-Skin:** eigene Skins und Skin-Packs aus dem Bedrock-Benutzerordner erscheinen automatisch unter „Mein Bedrock-Skin“
 - **Eigenes Skin-Pack „BTB Skins“:** Holzfäller (Steve mit Holzfäller-Outfit, zur Laufzeit aus dem Steve-Skin des Spiels zusammengesetzt), Abenteurerin, Gärtnerin, Bergarbeiter, Matrose, Astronautin
 - **Skin-Packs aus der Bedrock-Installation:** Die mit Bedrock installierten Standard-Skin-Packs werden direkt geladen (Windows GDK/Store, Preview, mcpelauncher), ebenso Skin-Packs in Ressourcenpaketen (`assets/<ns>/skin_packs/`)
@@ -56,8 +56,10 @@
 ![Skins](docs/modrinth/16_skins_de.jpg)
 
 **Charakter-Editor (Reiter „Charakter“) – wie der Bedrock Character Creator**
-- Wie im Bedrock Character Creator: **Körper** – Basis (Hautfarbe, breite/schmale Arme), Haare (6 Frisuren), Augen (4 Formen), Münder (5), Gesichtsbehaarung (5), jeweils in beliebiger Farbe; **Proportionen** – Größe, Kopf, Arme, Beine; **Stil** – Kleidung
-- Alternativ einen vorhandenen Skin als Grundlage nehmen, darüber Kleidung einzeln: Oberteil, Hose, Schuhe, Jacke – 16 Teile (T-Shirt, Langarm, Hoodie, Holzfällerhemd, Ringelshirt, Tanktop, Jeans, Shorts, Jogginghose, Rock, Latzhose, Sneaker, Stiefel, Lederjacke, Weste, Mantel), jedes frei einfärbbar
+- Wie im Bedrock Character Creator: **Körper** – Basis (eigener Körper in einer Hautfarbe mit echter Hauttextur, breite/schmale Arme – oder einer der Standard-Skins Steve, Alex, Ari … bzw. der eigene Skin), Haare (6 Frisuren, Lockig und Irokese mit Volumen), Augen (4 Formen), Münder (11, z. B. Strich, Lächeln, Zähne, Zunge, Staunen), Bart (5 oder „Kein Bart“), jeweils in beliebiger Farbe; **Proportionen** – Größe, Kopf, Arme, Beine; **Stil** – Kleidung
+- Frisur, Augen, Mund und Bart überdecken auf einem Standard-Skin zuerst, was dort war (keine alten Haare unter dem Irokesen)
+- Erst „Als Skin tragen“ macht den Charakter zu deinem Skin
+- Darüber Kleidung einzeln: Oberteil, Hose, Schuhe, Jacke – 16 Teile (T-Shirt, Langarm, Hoodie, Holzfällerhemd, Ringelshirt, Tanktop, Jeans, Shorts, Jogginghose, Rock, Latzhose, Sneaker, Stiefel, Lederjacke, Weste, Mantel), jedes frei einfärbbar
 - Körper: Größe, Kopf-, Arm- und Beindicke (0,8–1,25×) – Mitspieler sehen die Proportionen
 - Gesicht im Pixel-Stil: Glubschaugen, Kulleraugen, verschlafene Augen und Blinzel-Augen mit beweglichen Lidern in Hautfarbe; Lächeln, Sprech-Mund und „Zunge raus“ mit tropfender Spucke
 - Character-Creator-Teile aus der Bedrock-Installation erscheinen als eigene Sammlung (sofern unverschlüsselt)
@@ -65,11 +67,11 @@
 ![Charakter](docs/modrinth/13_character_de.jpg)
 
 **Emotes (Taste B für das Emote-Rad)**
-- 20 Emotes mit fester Länge nach echtem Minecraft, animiert wie Bedrock-Emotes (der Körper beugt sich und trägt Kopf und Arme mit, Sprünge, Hüftschwung, Schritte; Rüstung macht mit): Winken, Jubeln, Klatschen, Zeigen, Facepalm, Nachdenken, Holz schlagen, Abbauen (mit Diamantspitzhacke und Block-Partikeln), Diamanten zeigen, Ghast-Tanz, Creeper-Schreck, Verbeugen, Achselzucken, Trank trinken, Keks essen, Banner schwenken, Fernrohr, Tanzen, Lachen, Herz
+- 21 Emotes mit fester Länge nach echtem Minecraft, animiert wie Bedrock-Emotes (der Körper beugt sich und trägt Kopf und Arme mit, Sprünge, Hüftschwung, Schritte; Rüstung macht mit): Winken, Jubeln, Klatschen, Zeigen (mit Umschauen oder direkt), Facepalm, Nachdenken, Holz schlagen, Abbauen (mit Diamantspitzhacke und Block-Partikeln), Diamanten zeigen, Ghast-Tanz, Creeper-Schreck, Verbeugen, Achselzucken, Trank trinken, Keks essen, Banner schwenken, Fernrohr, Tanzen, Lachen, Herz
 - Echte Gegenstände in der Hand und passende Partikel; Laufen bricht das Emote ab
 - Rad mit 5 frei belegbaren Plätzen, Figur daneben zeigt das Emote
 - Bedienung mit der Maus wie ein Radialmenü: Maus in eine Richtung bewegen und klicken – oder `B` halten, zeigen, loslassen; dazu Mausrad und Pfeiltasten; für jeden Platz eine eigene Direkttaste (ab Werk frei, damit die Schnellleiste 1–9 bleibt)
-- Tasten werden als Tastaturkappen gezeigt, mit [Controlify](https://modrinth.com/mod/controlify) als Controller-Tasten
+- **Controller:** Steuerkreuz ↓ halten öffnet das Rad, ein Stick zeigt auf ein Emote, Loslassen oder Ⓐ spielt es, Ⓑ schließt (liest das Gamepad direkt, funktioniert auch neben [Controlify](https://modrinth.com/mod/controlify)); Tasten werden als Tastaturkappen bzw. Controller-Tasten gezeigt
 - Reiter „Emotes“ in der Garderobe: Platz wählen, Emote anklicken – es liegt sofort dort; Maus über einem Emote zeigt es an der Figur, „Abspielen“ spielt es direkt an der Figur im Menü
 - Mitspieler mit der Mod sehen die Emotes
 - **Emote-Editor** (Reiter „Emotes“ → „Neues Emote“): eigene Emotes aus Keyframes bauen – Körperteil wählen (Kopf, Oberkörper, Arme, Beine, ganze Figur drehen oder bewegen), Zeitleiste anklicken, Regler ziehen; dazwischen wird weich übergeblendet. Länge, Wiederholen, Gegenstand in der Hand, Spiegeln (links/rechts tauschen), Pose kopieren/einfügen, Abspielen an der Figur. Eigene Emotes liegen in `config/btb_skinstudio/emotes/`, kommen aufs Rad wie alle anderen und werden an Mitspieler mit der Mod mitgeschickt (geprüft und begrenzt); BTB-Cinematics-Replays spielen sie ebenfalls ab.
@@ -97,6 +99,10 @@ Fackel auf dem Kopf (Flammenanimation, Lichtschein, Funken), Stirnband mit Facke
 
 ![Editor](docs/screenshots/doc_editor_model.png)
 
+**Exportieren & Teilen** (Button oben in der Garderobe)
+- Eigene Skins, Skin-Packs, Cosmetic-Packs, eigene Cosmetics und eigene Emotes in **einer `.btbskin`-Datei** – zum Mitnehmen auf einen anderen PC oder zum Weitergeben
+- Die Datei in die Garderobe ziehen oder dort importieren: alles ist wieder da, nichts wird überschrieben
+
 **Packs**
 - Eigenes Format `.btbcosmeticpack` (ganzes Pack) und `.btbcosmetic` (einzelnes Cosmetic), dokumentiert in [docs/FORMAT.md](docs/FORMAT.md)
 - Importieren per Datei-Dialog, Drag & Drop ins Spielfenster oder Import-Ordner – immer mit Vorschau und Prüfung vor dem Import
@@ -119,10 +125,11 @@ Fackel auf dem Kopf (Flammenanimation, Lichtschein, Funken), Stirnband mit Facke
 ## Kompatibilität
 
 - **[Not Enough Animations](https://modrinth.com/mod/not-enough-animations):** Emotes laufen auch mit NEA (die Emote-Pose kommt nach NEA); die Vorschaufiguren in den Menüs werden nicht von NEA bewegt.
+- **[Entity Model Features](https://modrinth.com/mod/entity-model-features) / Fresh Animations:** Emote-Pose und Körperproportionen werden nach der EMF-Animation gesetzt; die Menüfiguren stehen ruhig (kein Zittern). Cosmetics folgen der Pose, mit der das Modell wirklich gezeichnet wird – auch mit Animations-Mods und -Packs (Fresh Animations Player, Punchy …).
 - **[BTB Cinematics](https://github.com/nik0bellic/BTB-Cinematics):** Replay-Puppen tragen Cosmetics, BTB-Skin, Körperproportionen und blinzeln wie der aufgenommene Spieler. Emotes werden mit aufgenommen und im Replay an derselben Stelle abgespielt (Befehl `/btbskin puppetemote`, wird vom Replay ausgeführt).
 - **[Controlify](https://modrinth.com/mod/controlify):** Controller-Tasten im Emote-Rad.
 
-Alle drei sind optional – keine harte Abhängigkeit.
+Alle sind optional – keine harte Abhängigkeit.
 
 ## Installation
 
@@ -135,7 +142,8 @@ Alle drei sind optional – keine harte Abhängigkeit.
 | | |
 |---|---|
 | `J` | Garderobe öffnen (in den Steuerungs-Einstellungen änderbar) |
-| `B` | Emote-Rad: Maus in eine Richtung + Klick, oder halten, zeigen, loslassen; `1`–`5` spielen direkt, Laufen bricht ab |
+| `B` | Emote-Rad: Maus in eine Richtung + Klick, oder halten, zeigen, loslassen; Laufen bricht ab |
+| Controller: Steuerkreuz ↓ | Emote-Rad halten, Stick zeigen, loslassen (Ⓐ spielt, Ⓑ schließt) |
 | Emote-Platz 1–5 | eigene Direkttasten, ab Werk nicht belegt |
 | Klick auf eine Karte | anprobieren; zweiter Klick oder `Enter` legt an/ab |
 | Rechtsklick auf eine Karte | Favorit |

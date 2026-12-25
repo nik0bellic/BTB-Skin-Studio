@@ -1,6 +1,6 @@
 # Status
 
-Stand: November 2026, Version 1.0.0, Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2+26.3.
+Stand: Dezember 2026, Version 1.0.0, Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.166.2+26.3.
 
 ## Build und Tests
 
@@ -48,14 +48,19 @@ Stand: November 2026, Version 1.0.0, Minecraft 26.3, Fabric Loader 0.20.1, Fabri
 | Not Enough Animations 1.12.7 | Emotes in Welt, Rad und Garderobe |
 | BTB Cinematics | Replay aufgenommen und abgespielt: Puppe mit BTB-Skin, Cosmetics und dem aufgenommenen Emote |
 | Sprachen | Oberfläche komplett auf Deutsch und Englisch geprüft |
+| Entity Model Features 3.3.17 + Fresh Animations Player | Laufen, Fliegen, Emotes und Ghast-Tanz mit Cosmetics; Menüfiguren ruhig (Emote-Pose nach der EMF-Animation, Cosmetics folgen der gezeichneten Pose) |
+| Charakter-Editor (neu) | Basis-Raster mit eigenen Körpern und Standard-Skins, Irokese/Lockig auf Steve ohne alte Haare, neue Münder, „Kein Bart“, zweizeilige Farbreihe, Blinzeln mit Zähnen und Vollbart |
+| Skin-Packs mit eigenem Körpermodell | „The Nightmare Before Christmas“ aus dem Katalog: Jack Skellington und Sally werden auf das Java-Modell umgerechnet und richtig angezeigt |
+| Export & Teilen | Sammlung (`.btbskin`) mit Skin-Pack und eigenem Emote exportiert, gelöscht und wieder importiert |
+| Hauptmenü | große Figur, Name direkt über dem Kopf, gewähltes Cape vor dem Betreten einer Welt |
 
 ## Bekannte Einschränkungen
 
 - **Marketplace-Inhalte** sind verschlüsselt und werden nicht importiert. Die Mod erkennt sie und erklärt das.
 - **Java-Spieler suchen** braucht Zugriff auf die Mojang-Dienste; in der Testumgebung war das gesperrt, die
   Funktion ist daher nur bis zur Anfrage geprüft (Fehlermeldung bei fehlendem Netz).
-- **Controlify:** Die Controller-Tasten im Emote-Rad werden über die öffentliche API per Reflection erkannt;
-  ohne Controller nicht im Spiel geprüft.
+- **Controller:** Das Emote-Rad liest das Gamepad direkt über SDL (Stick, Ⓐ, Ⓑ, Steuerkreuz ↓). In der
+  Testumgebung gab es keinen Controller; geprüft ist nur, dass ohne Controller nichts stört.
 - **Katalog-Packs** gehören den jeweiligen Rechteinhabern. Die Mod liefert sie nicht aus, sondern lädt sie
   erst auf Klick von der im Katalog genannten Quelle.
 - **Bedrock-Suche auf dem PC:** Die Pfade für Windows (Store/GDK, Preview) entsprechen den bekannten
