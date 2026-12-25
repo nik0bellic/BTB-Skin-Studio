@@ -35,8 +35,47 @@ public class EmoteScreen extends Screen {
 	private final long openedAt = System.currentTimeMillis();
 
 	public EmoteScreen() {
+		this(false);
+	}
+
+	/** {@code byPad}: opened by holding the gamepad button – letting it go plays the chosen emote. */
+	public EmoteScreen(boolean byPad) {
 		super(Component.literal(Tr.t("btb.ui.emotes.wheel")));
 		preview.loopEmote = true;
+		this.byPad = byPad;
+		if (byPad) {
+			keyHeld = false;
+		}
+	}
+
+	private final boolean byPad;
+	private boolean padSouth = true, padEast = true, padDown = true;
+
+	/** Gamepad: a stick points at a segment, A plays, B closes; opened by the pad, letting go of the button plays. */
+	private void gamepadTick() {
+		var st = de.behindtheblocks.skinstudio.client.emote.GamepadInput.poll();
+		if (st == null) {
+			return;
+		}
+		float[] aim = st.aim(0.5f);
+		if (aim != null) {
+			sel = de.behindtheblocks.skinstudio.client.gui.ui.WheelTexture.segmentAt(aim[0], aim[1], 0, Double.MAX_VALUE);
+		}
+		boolean south = st.south() && !padSouth, east = st.east() && !padEast, downReleased = !st.dpadDown() && padDown;
+		padSouth = st.south();
+		padEast = st.east();
+		padDown = st.dpadDown();
+		if (south && sel >= 0) {
+			play(sel);
+		} else if (east) {
+			onClose();
+		} else if (byPad && downReleased) {
+			if (sel >= 0) {
+				play(sel);
+			} else if (System.currentTimeMillis() - openedAt > 300) {
+				onClose();
+			}
+		}
 	}
 
 	/** The wheel key was held when the wheel opened; true until it is let go once. */
@@ -49,6 +88,7 @@ public class EmoteScreen extends Screen {
 	@Override
 	public void tick() {
 		super.tick();
+		gamepadTick();
 		var km = de.behindtheblocks.skinstudio.client.BtbSkinStudioClient.emoteKeyMapping();
 		if (km == null || !keyHeld) {
 			return;
@@ -222,6 +262,9 @@ public class EmoteScreen extends Screen {
 	 * its public API, so there is no hard dependency).
 	 */
 	static boolean controllerActive() {
+		if (de.behindtheblocks.skinstudio.client.emote.GamepadInput.recentlyUsed()) {
+			return true;
+		}
 		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("controlify")) {
 			return false;
 		}

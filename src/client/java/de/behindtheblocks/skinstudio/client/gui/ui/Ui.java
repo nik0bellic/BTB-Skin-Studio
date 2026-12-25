@@ -236,7 +236,12 @@ public final class Ui {
 
 	/** Pill toggle with label on the left. */
 	public void toggle(int x, int y, int w, String label, boolean on, Runnable action) {
-		text(label, x, y + 2, t.text);
+		// never under the switch: long labels are shortened, the full text shows on hover
+		String shown = ellipsize(label, w - 28);
+		text(shown, x, y + 2, t.text);
+		if (!shown.equals(label) && hover(x, y - 2, w, 16)) {
+			tooltip(label);
+		}
 		int sw = 22, sh = 12, sx = x + w - sw;
 		rounded(sx, y, sw, sh, 6, on ? t.accent : t.surfaceHover);
 		rounded(on ? sx + sw - 11 : sx + 1, y + 1, 10, 10, 5, on ? t.onAccent : t.textMuted);

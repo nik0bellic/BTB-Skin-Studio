@@ -416,6 +416,8 @@ public class WardrobeScreen extends Screen {
 		bx -= 22;
 		ui.iconButton(bx, 7, 18, Icon.INFO, infoOpen, () -> { infoOpen = !infoOpen; settingsOpen = false; }, Tr.t("btb.ui.info") + " · v" + de.behindtheblocks.skinstudio.BtbSkinStudio.version());
 		bx -= 22;
+		ui.iconButton(bx, 7, 18, Icon.EXPORT, false, () -> minecraft.gui.setScreen(new ExportScreen(this)), Tr.t("btb.ui.export.title"));
+		bx -= 22;
 		ui.iconButton(bx, 7, 18, t.dark ? Icon.SUN : Icon.MOON, false, () -> {
 			ClientSettings s = ClientSettings.get();
 			s.theme = s.theme == ClientSettings.Theme.DARK ? ClientSettings.Theme.LIGHT : ClientSettings.Theme.DARK;
@@ -1699,6 +1701,8 @@ public class WardrobeScreen extends Screen {
 	}
 
 	/** PNG → own skin; .btbskin → own skin; skin pack (.zip/.mcpack with skins.json) → skin_packs folder. */
+	private volatile boolean bundleImported;
+
 	private void importSkinFiles(List<Path> files) {
 		if (files.isEmpty()) {
 			toast(Tr.t("btb.ui.toast.no_dialog"), false);
@@ -1716,7 +1720,11 @@ public class WardrobeScreen extends Screen {
 						ok++;
 					} else {
 						var arch = de.behindtheblocks.skinstudio.pack.ArchiveFiles.read(p);
-						if (SkinIO.isSkinArchive(arch)) {
+						if (de.behindtheblocks.skinstudio.client.data.Bundles.isBundle(arch)) {
+							// a collection (skins, packs, cosmetics, emotes in one .btbskin)
+							ok += de.behindtheblocks.skinstudio.client.data.Bundles.importBundle(arch).total();
+							bundleImported = true;
+						} else if (SkinIO.isSkinArchive(arch)) {
 							SkinData s = SkinIO.read(arch, SkinData.Source.CUSTOM, "");
 							SkinLibrary.get().saveCustom(s);
 							ok++;
@@ -1736,7 +1744,12 @@ public class WardrobeScreen extends Screen {
 		}, CosmeticLibrary.IO).thenAcceptAsync(r -> {
 			int ok = (int) r[0];
 			@SuppressWarnings("unchecked") List<String> errors = (List<String>) r[1];
-			SkinLibrary.get().reload();
+			if (bundleImported) {
+				bundleImported = false;
+				de.behindtheblocks.skinstudio.client.data.Bundles.reloadAll();
+			} else {
+				SkinLibrary.get().reload();
+			}
 			if (!errors.isEmpty()) {
 				toast(errors.getFirst(), true);
 			} else {
@@ -1793,7 +1806,7 @@ public class WardrobeScreen extends Screen {
 	private void drawSettings(int x, int y) {
 		Theme t = ui.t;
 		ClientSettings s = ClientSettings.get();
-		int w = 190, h = 197 + 51 + (s.skinLayers3d ? 16 : 0);
+		int w = 190, h = 197 + 68 + (s.skinLayers3d ? 16 : 0);
 		// catches clicks on empty parts of the panel; registered first so the toggles on top of it win
 		ui.region(x, y, w, h, () -> { });
 		ui.rounded(x, y, w, h, 9, t.dark ? 0xF41C1F27 : 0xFCFFFFFF);
@@ -1825,6 +1838,8 @@ public class WardrobeScreen extends Screen {
 		ui.toggle(x + 10, cy, w - 20, Tr.t("btb.ui.setting.blink_self"), s.blinkSelf, () -> { s.blinkSelf = !s.blinkSelf; s.save(); });
 		cy += 17;
 		ui.toggle(x + 10, cy, w - 20, Tr.t("btb.ui.setting.emote_camera"), s.emoteCamera, () -> { s.emoteCamera = !s.emoteCamera; s.save(); });
+		cy += 17;
+		ui.toggle(x + 10, cy, w - 20, Tr.t("btb.ui.setting.pad_wheel"), s.padWheel, () -> { s.padWheel = !s.padWheel; s.save(); });
 		cy += 17;
 		ui.toggle(x + 10, cy, w - 20, Tr.t("btb.ui.setting.bedrock_packs"), s.bedrockBuiltinPacks, () -> {
 			s.bedrockBuiltinPacks = !s.bedrockBuiltinPacks;
@@ -1963,10 +1978,33 @@ public class WardrobeScreen extends Screen {
 
 	@Override
 	public void onFilesDrop(List<Path> files) {
+		// collections (.btbskin with skins, packs, cosmetics and emotes) are taken in on every tab
+		List<Path> bundles = new ArrayList<>(), rest = new ArrayList<>();
+		for (Path p : files) {
+			(isBundleFile(p) ? bundles : rest).add(p);
+		}
+		if (!bundles.isEmpty()) {
+			ExportScreen.importFiles(bundles, msg -> toast(msg, false));
+		}
+		if (rest.isEmpty()) {
+			return;
+		}
+		files = rest;
 		if (tab == Tab.SKINS) {
 			importSkinFiles(files);
 		} else {
 			minecraft.gui.setScreen(new ImportScreen(this, files));
+		}
+	}
+
+	private static boolean isBundleFile(Path p) {
+		if (!p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".btbskin")) {
+			return false;
+		}
+		try {
+			return de.behindtheblocks.skinstudio.client.data.Bundles.isBundle(de.behindtheblocks.skinstudio.pack.ArchiveFiles.read(p));
+		} catch (Exception e) {
+			return false;
 		}
 	}
 

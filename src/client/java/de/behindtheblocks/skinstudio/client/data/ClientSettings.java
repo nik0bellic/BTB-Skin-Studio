@@ -37,6 +37,8 @@ public final class ClientSettings {
 	public boolean blinkSelf = true;
 	/** Switch to the front view while the own emote plays (it cannot be seen in first person). */
 	public boolean emoteCamera = true;
+	/** Holding the gamepad's D-pad down opens the emote wheel. */
+	public boolean padWheel = true;
 	/** Show the account cape in the previews. */
 	public boolean showCape = true;
 	/** Own cape shown in game: "" = the account's cape, "none" = no cape, otherwise a cape texture address. */
@@ -87,6 +89,7 @@ public final class ClientSettings {
 			s.blinking = Json.bool(o, "blinking", true);
 			s.blinkSelf = Json.bool(o, "blink_self", true);
 			s.emoteCamera = Json.bool(o, "emote_camera", true);
+			s.padWheel = Json.bool(o, "pad_wheel", true);
 			s.capeChoice = Json.string(o, "cape_choice", "");
 			s.bedrockBuiltinPacks = Json.bool(o, "bedrock_builtin_packs", true);
 			s.menuCharacter = Json.bool(o, "menu_character", true);
@@ -129,6 +132,7 @@ public final class ClientSettings {
 		o.addProperty("blinking", blinking);
 		o.addProperty("blink_self", blinkSelf);
 		o.addProperty("emote_camera", emoteCamera);
+		o.addProperty("pad_wheel", padWheel);
 		o.addProperty("cape_choice", capeChoice);
 		o.addProperty("bedrock_builtin_packs", bedrockBuiltinPacks);
 		o.addProperty("menu_character", menuCharacter);

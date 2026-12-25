@@ -29,6 +29,25 @@ public final class BtbSkinStudioClient implements ClientModInitializer {
 	private static KeyMapping openEmotes;
 
 	/** Name of the key that opens the emote wheel (for the wardrobe). */
+	private static int padHeld;
+
+	/** Holding the gamepad's D-pad down opens the emote wheel (like in many games); letting go plays the emote. */
+	private static void padWheelTick(net.minecraft.client.Minecraft mc) {
+		if (!de.behindtheblocks.skinstudio.client.data.ClientSettings.get().padWheel || mc.player == null) {
+			padHeld = 0;
+			return;
+		}
+		if (mc.gui.screen() != null) {
+			padHeld = 0;
+			return;
+		}
+		var st = de.behindtheblocks.skinstudio.client.emote.GamepadInput.poll();
+		padHeld = st != null && st.dpadDown() ? padHeld + 1 : 0;
+		if (padHeld == 5) {
+			mc.gui.setScreen(new de.behindtheblocks.skinstudio.client.gui.EmoteScreen(true));
+		}
+	}
+
 	public static String emoteWheelKey() {
 		return openEmotes == null ? "B" : openEmotes.getTranslatedKeyMessage().getString();
 	}
@@ -81,6 +100,7 @@ public final class BtbSkinStudioClient implements ClientModInitializer {
 		openEmotes = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.btb_skinstudio.emotes", InputConstants.KEY_B, CATEGORY));
 		de.behindtheblocks.skinstudio.client.emote.EmoteKeys.register(CATEGORY);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			padWheelTick(mc);
 			while (openEmotes.consumeClick()) {
 				if (mc.gui.screen() == null && mc.player != null) {
 					mc.gui.setScreen(new de.behindtheblocks.skinstudio.client.gui.EmoteScreen());
