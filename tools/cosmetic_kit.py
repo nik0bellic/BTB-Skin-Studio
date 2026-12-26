@@ -212,6 +212,20 @@ class Model:
             cubes = []
             for b in bone.boxes:
                 c = {'origin': [round(x, 4) for x in b.origin], 'size': b.size, 'uv': list(b.uv)}
+                if not b.mirror and any(abs(x - round(x)) > 1e-6 for x in b.size):
+                    # fractional sizes: the texture is painted on whole pixels (ceil of each size), while box UV
+                    # would read it at fractional offsets and pick up unpainted texels at the edges – so every
+                    # face gets the exact rectangle it was painted in
+                    u, v = b.uv
+                    w, h, d = [int(math.ceil(x)) for x in b.size]
+                    c['uv'] = {
+                        'north': {'uv': [u + d, v + d], 'uv_size': [w, h]},
+                        'south': {'uv': [u + 2 * d + w, v + d], 'uv_size': [w, h]},
+                        'west': {'uv': [u, v + d], 'uv_size': [d, h]},
+                        'east': {'uv': [u + d + w, v + d], 'uv_size': [d, h]},
+                        'up': {'uv': [u + d + w, v + d], 'uv_size': [-w, -d]},
+                        'down': {'uv': [u + d + 2 * w, v + d], 'uv_size': [-w, -d]},
+                    }
                 if b.inflate:
                     c['inflate'] = b.inflate
                 if b.mirror:

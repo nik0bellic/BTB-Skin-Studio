@@ -4,11 +4,11 @@
     "animation.btb_halloween.pumpkin": {
       "loop": true,
       "bones": {
-        "glow": {
+        "pumpkin": {
           "scale": [
             1,
             1,
-            "1 + math.sin(q.anim_time * 900) * 0.3"
+            1
           ]
         }
       }

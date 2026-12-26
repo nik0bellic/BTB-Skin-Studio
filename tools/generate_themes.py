@@ -153,19 +153,19 @@ def halloween():
             return rgb('#3a1a04') + (255,)
         return pumpkin_side(f_, x, y, w, h, r)
 
-    m.box(b, (-4.6, 23.6, -4.6), (9.2, 9.2, 9.2), faces(pumpkin_side, front=pumpkin_front, top=palette_noise(['#c8701a', '#b8600e'])))
-    m.box(b, (-0.5, 32.8, -0.5), (1, 1.5, 1), solid('#4a6a1e'))
-    glow = m.bone('glow', [0, 28, -4.7], parent='pumpkin')
-
     def glow_face(f_, x, y, w, h, r):
         yy, xx = min(7, y * 8 // h), min(7, x * 8 // w)
         return (255, 210, 80, 255) if face_rows[yy][xx] == '#' else (0, 0, 0, 0)
-    m.box(glow, (-4.6, 23.6, -4.75), (9.2, 9.2, 0.1), faces(transparent, front=glow_face), emissive=faces(transparent, front=glow_face))
+    # an 8³ box inflated to 9.2: the box texture stays on whole pixels (a 9.2 box read unpainted texels at its
+    # edges – a dark seam along the top); the carved face glows right on the front
+    m.box(b, (-4, 24, -4), (8, 8, 8), faces(pumpkin_side, front=pumpkin_front, top=palette_noise(['#c8701a', '#b8600e'])),
+          emissive=faces(transparent, front=glow_face), inflate=0.6)
+    m.box(b, (-0.5, 32.6, -0.5), (1, 1.5, 1), solid('#4a6a1e'))
     items.append(('pumpkin_head', meta(ns, 'pumpkin_head', 'Kürbiskopf', 'Pumpkin Head', 'helmet', 'Ein geschnitzter Kürbis – das Gesicht flackert wie Kerzenlicht.',
                                        'A carved pumpkin – the face flickers like candlelight.', animations=['animation.btb_halloween.pumpkin'],
                                        hide_layers=['hat'], glow={'color': '#FFB040', 'size': 6, 'intensity': 0.35, 'offset': [0, -4, -5.5], 'flicker': True},
                                        tags=['halloween', 'kürbis']), m,
-                  {'animation.btb_halloween.pumpkin': anim(glow={'scale': [1, 1, '1 + math.sin(q.anim_time * 900) * 0.3']})}, HEAD, 'front'))
+                  {'animation.btb_halloween.pumpkin': anim(pumpkin={'scale': [1, 1, 1]})}, HEAD, 'front'))
 
     m = Model('geometry.btb_halloween.witch_hat', seed=312)
     b = m.bone('hat', [0, 32, 0])
@@ -229,9 +229,13 @@ def pirates():
     felt = palette_noise(['#2a2422', '#241e1c', '#322a28'], [3, 2, 1])
     gold = solid('#e0b040', noise=0.06)
     m.box(b, (-4.4, 32, -4.4), (8.8, 2.5, 8.8), felt)
+    # three upturned brims that meet in pointed corners (a closed triangle around the crown) and a flat brim
+    # underneath, so the hat has no gaps from any side
+    r, L = 4.9, 17
     for rot in (0, 120, 240):
-        m.box(b, (-5.5, 32, -6.2), (11, 3.2, 1), faces(felt, top=gold), rotation=[0, rot, 0], pivot=[0, 32, 0])
-    m.box(b, (-0.8, 33.2, -6.5), (1.6, 1.6, 0.4), solid('#f2f2ee'))
+        m.box(b, (-L / 2, 32, -r - 1), (L, 3, 1), faces(felt, top=gold), rotation=[0, rot, 0], pivot=[0, 32, 0])
+        m.box(b, (-L / 2, 31.6, -r - 1), (L, 0.6, r + 1), felt, rotation=[0, rot, 0], pivot=[0, 32, 0])
+    m.box(b, (-0.8, 33, -r - 1.4), (1.6, 1.6, 0.4), solid('#f2f2ee'))
     items.append(('tricorne', meta(ns, 'tricorne', 'Dreispitz', 'Tricorne', 'hat', 'Der klassische Piratenhut mit Goldrand.',
                                    'The classic pirate hat with a golden trim.', animations=['animation.btb_pirates.tricorne'], tags=['pirat', 'hut']), m,
                   {'animation.btb_pirates.tricorne': anim(hat={'rotation': [0, 0, 'math.sin(q.walk_distance * 20) * 2 * math.min(q.modified_move_speed * 3, 1)']})},

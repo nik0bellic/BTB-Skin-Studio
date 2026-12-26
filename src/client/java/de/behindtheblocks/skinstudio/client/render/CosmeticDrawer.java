@@ -41,7 +41,9 @@ public final class CosmeticDrawer {
 	/** {@code covered}: skin layers hidden by other cosmetics or armour – the 3D voxels of those parts are left out. */
 	public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, PlayerModel model,
 							  AvatarRenderState state, ActiveCosmetic active, java.util.Set<String> covered) {
-		boolean skinLayers = active.asset().id().startsWith("skinpart:layers3d");
+		// parts that belong to the skin (3D layers and the skin's own 3D extras like hoods or hat brims) disappear
+		// under a cosmetic or armour piece that covers that body part – otherwise they poke through a pumpkin or helmet
+		boolean skinLayers = active.asset().id().startsWith("skinpart:");
 		Identifier tex = CosmeticTextures.get(active.asset(), active.color(), CosmeticTextures.Layer.BASE);
 		if (tex == null) {
 			return;
@@ -57,17 +59,17 @@ public final class CosmeticDrawer {
 		RenderType opaqueType = mask == null ? type : RenderTypes.entityCutout(tex);
 
 		for (BakedModel.Bone root : baked.roots) {
-			if (skinLayers && !covered.isEmpty() && covered.contains(switch (root.name) {
-				case "head" -> "hat";
-				case "body" -> "jacket";
-				case "rightArm", "leftArm" -> "sleeves";
-				default -> "pants";
-			})) {
-				continue;
-			}
 			AttachmentPoint.Part part = AttachmentPoint.Part.fromBoneName(root.name);
 			if (part == null) {
 				part = def.attachment.part;
+			}
+			if (skinLayers && !covered.isEmpty() && covered.contains(switch (part) {
+				case HEAD -> "hat";
+				case BODY -> "jacket";
+				case RIGHT_ARM, LEFT_ARM -> "sleeves";
+				default -> "pants";
+			})) {
+				continue;
 			}
 			poseStack.pushPose();
 			try {
